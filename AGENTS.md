@@ -101,18 +101,23 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - Aceita o vídeo como argumento (arrastar sobre o `.exe`).
   - "Salvar em" no cartão do vídeo: escolhe a pasta do documento e da pasta de trabalho antes de gerar (padrão: a do vídeo) e avisa quando a escolha faz refazer o que já estava guardado.
   - Testado com os vídeos fictícios: gerar, cancelar no meio, trocar o formato sem API, erro de arquivo inválido.
+- ✅ Etapa 3, pronta para usar fora do SDK (liberada antes da Etapa 2):
+  - Logos do desenvolvedor em `Recursos/`: ✓ no cabeçalho e no concluído, ✕ no erro, aspas com três pontos animados no processamento. `minuta.ico` (logo com ✓ sobre quadrado branco arredondado, 16 a 256 px) é o ícone do `.exe` e da janela.
+  - `Preferencias`: formato, "Não enviar as telas", pasta de "Salvar em" e posição da janela em `%APPDATA%\Minuta\preferencias.json`, salvos ao fechar. A pasta escolhida vale para os próximos vídeos; o botão "Pasta do vídeo" volta ao padrão.
+  - FFmpeg: `LocalizadorFfmpeg` procura também na pasta do programa (e em `ffmpeg\`, `ffmpeg\bin\`), no PATH do usuário e do sistema lidos na hora e nas pastas do winget. Instalar com o app aberto e "Tentar de novo" funciona. Sem FFmpeg, o erro (`FfmpegNaoEncontradoException`) traz o botão "Copiar comando de instalação".
+  - `.exe` único e autocontido (~62 MB) com `dotnet publish` (comando no README), em `publicar/` (ignorada pelo git).
+  - Testado com o publicado: gerar, erro com `.mp4` falso, escolhas lembradas ao reabrir.
 
 **Próximos passos, em ordem de prioridade** (cada um precisa de liberação):
-1. Fase 4, Etapa 2: tela de configurações (chaves mascaradas, modelos, idioma, glossário, pasta de trabalho, "Testar"), salva em `%APPDATA%\Minuta`; abre sozinha na primeira execução.
-2. Fase 4, Etapa 3: lembrar as últimas escolhas (inclusive a pasta de "Salvar em"), ícone, publicar um `.exe` que não precise do SDK, orientação sobre o FFmpeg.
-3. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
-4. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
-5. Fase 3 (áudio longo), se aparecer necessidade.
+1. Fase 4, Etapa 2: tela de configurações (chaves mascaradas, modelos, idioma, glossário, pasta de trabalho, "Testar"), salva em `%APPDATA%\Minuta`; abre sozinha na primeira execução. Até lá, o `.exe` publicado lê o `.env` da pasta dele (ou de uma acima).
+2. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
+3. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
+4. Fase 3 (áudio longo), se aparecer necessidade.
 - Perfis personalizados lidos de pasta local: só se fizer falta.
 - Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas; pedir que cada card cite também a fala que diz onde fica (tela/menu).
 
 **Para rodar numa máquina nova:**
-1. Instalar o .NET 10 SDK e o FFmpeg (`winget install Gyan.FFmpeg`, depois abrir um terminal novo).
+1. Instalar o .NET 10 SDK e o FFmpeg (`winget install Gyan.FFmpeg`; para o console, abrir um terminal novo).
 2. Copiar `.env.example` para `.env` e preencher as chaves.
 3. Rodar `dotnet test` e `dotnet run --project src/Minuta.Cli -- --checar`.
 4. Interface: `dotnet run --project src/Minuta.Desktop`.

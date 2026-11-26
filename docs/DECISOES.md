@@ -306,6 +306,16 @@ Mudanças:
   - O que já foi feito fica na pasta de trabalho. Se ela existe na pasta do vídeo e não na escolhida, a linha avisa que tudo será refeito e gasta API. Não copia nada sozinho: a escolha fica com quem usa.
   - Lembrar a última pasta entre execuções fica para a etapa 3, junto com as outras escolhas.
 
+## 2026-11-26 — Ícone, escolhas lembradas, FFmpeg e `.exe` (Fase 4, etapa 3)
+
+- **Ordem:** o desenvolvedor liberou a etapa 3 antes da 2 (configurações). Enquanto a 2 não vem, o `.exe` publicado lê o `.env` da pasta dele.
+- **Logos:** desenhadas pelo desenvolvedor, em três versões: aspas com ✓ (principal), com ✕ (erro) e com três pontos (carregando). No app, as do ✓ e do ✕ entram recortadas (`CroppedBitmap`); a de carregando entra sem os pontos, que são desenhados no XAML para acender em sequência.
+- **Ícone:** a logo com ✓ sobre um quadrado branco arredondado com borda cinza clara, para aparecer em barra de tarefas clara ou escura. Gerado uma vez (System.Drawing) com entradas PNG de 16 a 256 px; nos tamanhos pequenos a logo ocupa mais do quadrado para o ✓ continuar visível.
+- **Nome do executável:** continua `Minuta.Desktop.exe`, porque o console já se chama `minuta` e dois assemblies com o mesmo nome confundem.
+- **Escolhas lembradas** em `%APPDATA%\Minuta\preferencias.json`, gravado ao fechar. Ficam formato, "Não enviar as telas", pasta de "Salvar em" e posição da janela (reposta só se a barra de título couber na tela). Contexto e opções de refazer não: são de um vídeo só, e refazer gasta API. Arquivo ausente ou corrompido vale como padrão, sem erro.
+- **FFmpeg:** o PATH do programa é o de quando ele abriu, então instalar o FFmpeg com o Minuta aberto não adiantava. Agora o `LocalizadorFfmpeg` também olha o PATH do usuário e do sistema lidos na hora, as pastas do winget e a pasta do programa (para levar `ffmpeg.exe` junto). O PATH do processo continua tendo prioridade. Não baixamos nem instalamos nada pelo app: ele só mostra e copia o comando.
+- **`.exe`:** autocontido e em arquivo único, com compressão (~62 MB), para rodar sem o .NET instalado. Sem trimming (o WPF não suporta). As opções ficam no comando do README, não no `.csproj`, para não mudar o `dotnet build` normal; os perfis `.pubxml` são ignorados pelo `.gitignore`.
+
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 
 | Provedor | Limite |

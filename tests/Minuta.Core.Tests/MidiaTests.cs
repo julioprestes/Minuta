@@ -51,13 +51,47 @@ public class LocalizadorFfmpegTests
     }
 
     [Fact]
-    public void Ausente_no_PATH_falha_com_dica()
+    public void Ausente_no_PATH_falha_com_dica_e_comando_de_instalacao()
     {
         using var temp = new PastaTemporaria();
 
-        var ex = Assert.Throws<MinutaException>(() => LocalizadorFfmpeg.Localizar(null, temp.Caminho));
+        var ex = Assert.Throws<FfmpegNaoEncontradoException>(() => LocalizadorFfmpeg.Localizar(null, temp.Caminho, []));
 
-        Assert.NotNull(ex.Dica);
+        Assert.Contains(FfmpegNaoEncontradoException.ComandoInstalacao, ex.Dica);
+    }
+
+    [Fact]
+    public void Fora_do_PATH_encontra_nas_pastas_extras()
+    {
+        using var temp = new PastaTemporaria();
+        temp.CriarArquivo(Path.Combine("ffmpeg", "bin", "ffmpeg" + Ext));
+        temp.CriarArquivo(Path.Combine("ffmpeg", "bin", "ffprobe" + Ext));
+        var extras = new[] { Path.Combine(temp.Caminho, "nada"), Path.Combine(temp.Caminho, "ffmpeg", "bin") };
+
+        var ferramentas = LocalizadorFfmpeg.Localizar(null, Path.Combine(temp.Caminho, "vazia"), extras);
+
+        Assert.Equal(Path.Combine(temp.Caminho, "ffmpeg", "bin", "ffprobe" + Ext), ferramentas.Ffprobe);
+    }
+
+    [Fact]
+    public void PATH_tem_prioridade_sobre_as_pastas_extras()
+    {
+        using var temp = new PastaTemporaria();
+        foreach (var pasta in new[] { "path", "extra" })
+        {
+            temp.CriarArquivo(Path.Combine(pasta, "ffmpeg" + Ext));
+            temp.CriarArquivo(Path.Combine(pasta, "ffprobe" + Ext));
+        }
+
+        var ferramentas = LocalizadorFfmpeg.Localizar(null, Path.Combine(temp.Caminho, "path"), [Path.Combine(temp.Caminho, "extra")]);
+
+        Assert.Equal(Path.Combine(temp.Caminho, "path", "ffmpeg" + Ext), ferramentas.Ffmpeg);
+    }
+
+    [Fact]
+    public void Pastas_extras_incluem_a_pasta_do_programa()
+    {
+        Assert.Contains(AppContext.BaseDirectory, LocalizadorFfmpeg.PastasExtras());
     }
 }
 

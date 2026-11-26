@@ -44,8 +44,11 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer relogioTela = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Stopwatch tempoTotal = new();
 
+    private readonly Preferencias preferencias = Preferencias.Carregar();
+
     private Estado estado;
     private PerfilDocumento perfil = PerfisDocumento.Resumo;
+    private string formatoId = "resumo";
     private FileInfo? video;
     private InfoMidia? infoVideo;
     /// <summary>Onde gravar o documento (e a pasta de trabalho, se o .env não indicar outra). Começa na pasta do vídeo.</summary>
@@ -70,7 +73,11 @@ public partial class MainWindow : Window
         listaEtapas.ItemsSource = etapas;
         relogioTela.Tick += (_, _) => AtualizarCabecalhoProcessando();
         txtFormatosAceitos.Text = "MP4, MKV, MOV, AVI, WEBM, WMV ou só áudio";
-        rbResumo.IsChecked = true;
+
+        // Últimas escolhas (formato, telas, janela); a pasta de "Salvar em" entra ao escolher o vídeo.
+        preferencias.AplicarJanela(this);
+        (preferencias.Formato switch { "analise" => rbAnalise, "ata" => rbAta, _ => rbResumo }).IsChecked = true;
+        chkSemTelas.IsChecked = preferencias.SemTelas;
         MostrarEstado(Estado.Vazio);
 
         // Vídeo arrastado sobre o ícone do programa (ou "Abrir com"): já começa com ele escolhido.
@@ -186,7 +193,7 @@ public partial class MainWindow : Window
             {
                 txtContexto.Text = ""; // o contexto é do vídeo anterior
                 LimparRefazer();
-                pastaDestino = arquivo.DirectoryName;
+                pastaDestino = preferencias.PastaSalvar is { } fixa && Directory.Exists(fixa) ? fixa : arquivo.DirectoryName;
             }
             baseTrabalhoConfig = config.PastaTrabalho;
             video = arquivo;
@@ -196,7 +203,7 @@ public partial class MainWindow : Window
         }
         catch (MinutaException ex)
         {
-            MostrarErro(ex.Message, ex.Dica, ex.InnerException?.Message, etapaQueFalhou: null);
+            MostrarErro(ex.Message, ex.Dica, ex.InnerException?.Message, etapaQueFalhou: null, ex is FfmpegNaoEncontradoException);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -249,7 +256,20 @@ public partial class MainWindow : Window
             dialogo.InitialDirectory = pastaDestino;
         if (dialogo.ShowDialog(this) != true)
             return;
-        pastaDestino = dialogo.FolderName;
+        UsarPasta(dialogo.FolderName);
+    }
+
+    private void UsarPastaDoVideo_Click(object sender, RoutedEventArgs e)
+    {
+        if (video?.DirectoryName is { } pasta && estado == Estado.Escolhido)
+            UsarPasta(pasta);
+    }
+
+    /// <summary>Troca a pasta e lembra a escolha para os próximos vídeos (a pasta do vídeo fica como "sem pasta fixa").</summary>
+    private void UsarPasta(string pasta)
+    {
+        pastaDestino = pasta;
+        preferencias.PastaSalvar = video?.DirectoryName is { } doVideo && MesmaPasta(pasta, doVideo) ? null : pasta;
         MostrarVideoEscolhido();
     }
 
@@ -271,6 +291,8 @@ public partial class MainWindow : Window
             ? $"{perfil.NomeArquivo(nome)}  +  {Path.GetFileName(trabalho)}\\ (transcrição, telas e caches)"
             : $"{perfil.NomeArquivo(nome)}  ·  transcrição, telas e caches em {trabalho} (definido no .env)";
         txtArquivosDestino.ToolTip = trabalho;
+
+        btnPastaDoVideo.Visibility = MesmaPasta(pastaDestino, video.DirectoryName!) ? Visibility.Collapsed : Visibility.Visible;
 
         var trabalhoNaPastaDoVideo = PastaTrabalho.Caminho(video.DirectoryName!, nome);
         var refaz = baseTrabalhoConfig is null
@@ -389,7 +411,7 @@ public partial class MainWindow : Window
         }
         catch (MinutaException ex)
         {
-            MostrarErro(ex.Message, ex.Dica, ex.InnerException?.Message, EtapaAtual());
+            MostrarErro(ex.Message, ex.Dica, ex.InnerException?.Message, EtapaAtual(), ex is FfmpegNaoEncontradoException);
         }
         catch (OperationCanceledException ex)
         {
@@ -451,7 +473,6 @@ public partial class MainWindow : Window
     {
         var atual = EtapaAtual();
         txtTituloEtapa.Text = atual is null ? "Preparando…" : atual.Nome + "…";
-        icoEtapaAtual.Text = atual?.Icone ?? "";
         var tempo = NumerosDocumento.DuracaoCurta(tempoTotal.Elapsed);
         txtSubtituloEtapa.Text = atual is null
             ? tempo
@@ -536,6 +557,7 @@ public partial class MainWindow : Window
         if (sender is not RadioButton { Tag: string id })
             return;
         perfil = PerfisDocumento.Obter(id);
+        formatoId = id;
         txtDescricaoFormato.Text = Formatos[id].Descricao;
         if (estado == Estado.Escolhido)
             MostrarDestino(); // o nome do documento muda com o formato
@@ -623,8 +645,10 @@ public partial class MainWindow : Window
 
     // ───────────────────────── Erro ─────────────────────────
 
-    private void MostrarErro(string mensagem, string? dica, string? detalheTecnico, EtapaTela? etapaQueFalhou)
+    /// <param name="faltaFfmpeg">Mostra o botão que copia o comando de instalação do FFmpeg.</param>
+    private void MostrarErro(string mensagem, string? dica, string? detalheTecnico, EtapaTela? etapaQueFalhou, bool faltaFfmpeg = false)
     {
+        btnCopiarComando.Visibility = faltaFfmpeg ? Visibility.Visible : Visibility.Collapsed;
         // As dicas do Core terminam com "Detalhe do ffmpeg: ..." (útil no console): aqui isso vai para o rodapé.
         if (dica?.IndexOf("Detalhe do ", StringComparison.Ordinal) is int i and >= 0)
         {
@@ -685,6 +709,14 @@ public partial class MainWindow : Window
             acaoTentarDeNovo();
         else
             MostrarVideoEscolhido();
+    }
+
+    private async void CopiarComando_Click(object sender, RoutedEventArgs e)
+    {
+        txtCopiarComando.Text = CopiarParaAreaDeTransferencia(FfmpegNaoEncontradoException.ComandoInstalacao)
+            ? "Copiado: cole num terminal" : "Não deu para copiar";
+        await Task.Delay(2500);
+        txtCopiarComando.Text = "Copiar comando de instalação";
     }
 
     private async void CopiarDetalhes_Click(object sender, RoutedEventArgs e)
@@ -796,15 +828,23 @@ public partial class MainWindow : Window
 
     private void Janela_Closing(object? sender, CancelEventArgs e)
     {
-        if (estado != Estado.Processando)
-            return;
-        var resposta = MessageBox.Show(this,
-            "O documento ainda está sendo gerado. Fechar cancela o que está em andamento (as etapas concluídas ficam guardadas).\n\nFechar mesmo assim?",
-            "Minuta", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-        if (resposta == MessageBoxResult.Yes)
+        if (estado == Estado.Processando)
+        {
+            var resposta = MessageBox.Show(this,
+                "O documento ainda está sendo gerado. Fechar cancela o que está em andamento (as etapas concluídas ficam guardadas).\n\nFechar mesmo assim?",
+                "Minuta", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            if (resposta != MessageBoxResult.Yes)
+            {
+                e.Cancel = true;
+                return;
+            }
             cancelamento?.Cancel();
-        else
-            e.Cancel = true;
+        }
+
+        preferencias.Formato = formatoId;
+        preferencias.SemTelas = chkSemTelas.IsChecked == true;
+        preferencias.GuardarJanela(this);
+        preferencias.Salvar();
     }
 
     // ───────────────────────── Ajudantes ─────────────────────────

@@ -1,3 +1,5 @@
+<img src="src/Minuta.Desktop/Recursos/icone-256.png" width="96" alt="Logo do Minuta: aspas com um sinal de conferido">
+
 # Minuta
 
 Transforma vídeos gravados em um documento Markdown curto e pesquisável **para desenvolvimento**: resumo, passos para reproduzir um erro, regras de negócio, decisões, dúvidas em aberto, cards de tarefa com critérios de aceite e próximos passos. Cada item cita o momento do vídeo que o justifica.
@@ -38,10 +40,10 @@ Perfis personalizados, em pasta local fora do repositório, ficam como ideia par
 | 1 | Console: vídeo com áudio → transcrição → documento, perfis *Análise* e *Ata* | concluída |
 | 2 | Trilha visual: frames por mudança de tela, descritos por modelo de visão e somados à linha do tempo; também vídeos sem fala | concluída |
 | 3 | Áudio longo (divisão acima do limite de upload, ~1h40) | quando houver necessidade |
-| 4 | Interface desktop (WPF) | em andamento: janela principal pronta |
+| 4 | Interface desktop (WPF) | em andamento: janela principal, ícone e `.exe` prontos |
 | depois | **Importar transcrição pronta** (Claude Meetings, `.vtt`/`.srt`) para reuniões, provedores configuráveis, **modo local** (nada sai da máquina), gravação de tela com registro dos cliques | ideias |
 
-Próximo: tela de configurações da interface, depois um `.exe` que não precise do SDK.
+Próximo: tela de configurações da interface, para o `.exe` não depender de um `.env` escrito à mão.
 
 ## Estrutura
 
@@ -74,6 +76,16 @@ dotnet run --project src/Minuta.Desktop
 - No fim, a tela mostra quantas citações foram conferidas no vídeo, com os botões para abrir, copiar, abrir a pasta ou salvar uma cópia.
 - Trocar o formato depois de gerar refaz o documento na hora, sem chamar API.
 - Por enquanto, a interface usa o mesmo `.env` do console, e o ⚙ abre esse arquivo.
+- O formato, "Não enviar as telas", a pasta de "Salvar em" e a posição da janela ficam lembrados em `%APPDATA%\Minuta\preferencias.json`.
+- Sem FFmpeg, a tela de erro tem um botão que copia o comando de instalação. Depois de instalar, basta "Tentar de novo".
+
+**Executável.** Para usar sem o .NET SDK, publique um `.exe` único:
+
+```bash
+dotnet publish src/Minuta.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publicar
+```
+
+Ponha o `.env` (e, se quiser, o `glossario.txt`) na mesma pasta do `Minuta.Desktop.exe`. O FFmpeg pode estar instalado ou na pasta do programa (`ffmpeg.exe` e `ffprobe.exe`).
 
 **Console.**
 

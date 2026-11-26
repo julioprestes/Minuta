@@ -7,10 +7,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <RootNamespace>Minuta.Desktop</RootNamespace>
+    <ApplicationIcon>Recursos\minuta.ico</ApplicationIcon>
+    <Product>Minuta</Product>
+    <Description>Transforma vídeos de análise e relatos de erro em documentos Markdown.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Minuta.Core\Minuta.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Recursos\minuta.ico" />
+    <Resource Include="Recursos\logo.png" />
+    <Resource Include="Recursos\logo-erro.png" />
+    <Resource Include="Recursos\logo-aspas.png" />
+    <None Remove="Recursos\icone-256.png" />
   </ItemGroup>
 
 </Project>
