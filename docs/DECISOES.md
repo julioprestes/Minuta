@@ -300,6 +300,11 @@ Mudanças:
 - **Opções de refazer** desmarcam sozinhas depois de gerar, porque gastam API. "Analisar de novo" (no concluído) existe porque o modelo gratuito varia.
 - **Fora desta etapa:** barra de título personalizada (fica a do Windows, mais estável), miniatura do vídeo, resolução, estimativa de tempo, notificação do Windows (precisaria de pacote; no lugar, progresso e piscar no ícone da barra de tarefas) e ajuda (F1). A tela de configurações é a etapa 2; por enquanto o ⚙ abre o `.env`.
 - **Tema:** cores, fontes e estilos em `App.xaml`, num dicionário só. O tema Fluent embutido no WPF foi descartado porque o layout usa estilos próprios.
+- **Onde salvar** (pedido depois do primeiro teste: o app gravava ao lado do vídeo sem perguntar):
+  - Uma linha "Salvar em" no cartão do vídeo, antes de gerar, em vez de um diálogo a cada vez. A sugestão é a pasta do vídeo; "Alterar…" usa o `OpenFolderDialog` do próprio WPF.
+  - O documento e a pasta `<video>.minuta/` vão juntos para a pasta escolhida, para os links relativos do `.md` continuarem valendo. Com `MINUTA_PASTA_TRABALHO` no `.env`, a pasta de trabalho continua lá, e a linha mostra isso.
+  - O que já foi feito fica na pasta de trabalho. Se ela existe na pasta do vídeo e não na escolhida, a linha avisa que tudo será refeito e gasta API. Não copia nada sozinho: a escolha fica com quem usa.
+  - Lembrar a última pasta entre execuções fica para a etapa 3, junto com as outras escolhas.
 
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 

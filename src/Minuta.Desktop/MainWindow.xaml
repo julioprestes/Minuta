@@ -242,6 +242,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Style="{StaticResource Rotulo}" Text="VÍDEO" />
                         <Button Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Cursor="Hand"
@@ -296,6 +297,33 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
+
+                        <!-- Onde o documento e a pasta de trabalho serão gravados -->
+                        <Border Grid.Row="3" Margin="0,14,0,0" BorderBrush="{StaticResource Borda}" BorderThickness="1"
+                                CornerRadius="8" Padding="12,9">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Icone}" Text="&#xE8B7;" FontSize="16" VerticalAlignment="Top"
+                                           Margin="0,2,10,0" Foreground="{StaticResource TextoSecundario}" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock FontSize="12.5" TextTrimming="CharacterEllipsis">
+                                        <Run Text="Salvar em" Foreground="{StaticResource TextoSecundario}" />
+                                        <Run x:Name="runPastaDestino" FontWeight="SemiBold" />
+                                    </TextBlock>
+                                    <TextBlock x:Name="txtArquivosDestino" FontSize="11.5" Foreground="{StaticResource TextoFraco}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                    <TextBlock x:Name="txtAvisoDestino" FontSize="12" Foreground="{StaticResource Aviso}"
+                                               TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
+                                </StackPanel>
+                                <Button x:Name="btnAlterarPasta" Grid.Column="2" Style="{StaticResource BotaoSecundario}" Content="Alterar…"
+                                        Padding="14,6" Margin="12,0,0,0" VerticalAlignment="Center" Click="AlterarPasta_Click"
+                                        ToolTip="Escolher a pasta do documento e dos arquivos de trabalho" />
+                            </Grid>
+                        </Border>
                     </Grid>
 
                     <Button x:Name="btnGerar" Grid.Row="1" Style="{StaticResource BotaoPrimario}" Height="52" Margin="0,16,0,0"

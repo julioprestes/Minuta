@@ -99,11 +99,12 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - Cores e estilos em `App.xaml` (um dicionário só, para tema escuro ou cor da empresa depois); ícones da fonte do Windows; sem pacotes e sem MVVM.
   - Configuração: o `.env` procurado da pasta do programa para cima. O ⚙ abre o `.env` no Bloco de Notas.
   - Aceita o vídeo como argumento (arrastar sobre o `.exe`).
+  - "Salvar em" no cartão do vídeo: escolhe a pasta do documento e da pasta de trabalho antes de gerar (padrão: a do vídeo) e avisa quando a escolha faz refazer o que já estava guardado.
   - Testado com os vídeos fictícios: gerar, cancelar no meio, trocar o formato sem API, erro de arquivo inválido.
 
 **Próximos passos, em ordem de prioridade** (cada um precisa de liberação):
 1. Fase 4, Etapa 2: tela de configurações (chaves mascaradas, modelos, idioma, glossário, pasta de trabalho, "Testar"), salva em `%APPDATA%\Minuta`; abre sozinha na primeira execução.
-2. Fase 4, Etapa 3: lembrar as últimas escolhas, ícone, publicar um `.exe` que não precise do SDK, orientação sobre o FFmpeg.
+2. Fase 4, Etapa 3: lembrar as últimas escolhas (inclusive a pasta de "Salvar em"), ícone, publicar um `.exe` que não precise do SDK, orientação sobre o FFmpeg.
 3. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
 4. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
 5. Fase 3 (áudio longo), se aparecer necessidade.

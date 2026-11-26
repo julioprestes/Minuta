@@ -48,6 +48,10 @@ public partial class MainWindow : Window
     private PerfilDocumento perfil = PerfisDocumento.Resumo;
     private FileInfo? video;
     private InfoMidia? infoVideo;
+    /// <summary>Onde gravar o documento (e a pasta de trabalho, se o .env não indicar outra). Começa na pasta do vídeo.</summary>
+    private string? pastaDestino;
+    /// <summary><c>MINUTA_PASTA_TRABALHO</c> do .env, lido ao escolher o vídeo; null = ao lado do documento.</summary>
+    private string? baseTrabalhoConfig;
     private CancellationTokenSource? cancelamento;
     private bool algoEnviado;
 
@@ -182,7 +186,9 @@ public partial class MainWindow : Window
             {
                 txtContexto.Text = ""; // o contexto é do vídeo anterior
                 LimparRefazer();
+                pastaDestino = arquivo.DirectoryName;
             }
+            baseTrabalhoConfig = config.PastaTrabalho;
             video = arquivo;
             infoVideo = info;
             ultimoResultado = null;
@@ -223,11 +229,83 @@ public partial class MainWindow : Window
             _ => ("sem áudio: o documento sai só das telas", (Brush)FindResource("Aviso")),
         };
         MostrarEstado(Estado.Escolhido);
+        var refaz = MostrarDestino();
         txtDicaEntrada.Text = dica
             ?? (!infoVideo.TemAudio && chkSemTelas.IsChecked == true
                 ? "Sem áudio, o Minuta precisa das telas: desmarque \"Não enviar as telas\"."
-                : "O que já foi feito para este vídeo fica guardado e não é refeito.");
+                : refaz
+                    ? "Para reaproveitar o que já foi feito, salve na pasta do vídeo."
+                    : "O que já foi feito fica guardado na pasta de trabalho e não é refeito.");
     }
+
+    // ───────────────────────── Onde salvar ─────────────────────────
+
+    private void AlterarPasta_Click(object sender, RoutedEventArgs e)
+    {
+        if (video is null || estado != Estado.Escolhido)
+            return;
+        var dialogo = new OpenFolderDialog { Title = "Onde salvar o documento e os arquivos de trabalho" };
+        if (pastaDestino is not null && Directory.Exists(pastaDestino))
+            dialogo.InitialDirectory = pastaDestino;
+        if (dialogo.ShowDialog(this) != true)
+            return;
+        pastaDestino = dialogo.FolderName;
+        MostrarVideoEscolhido();
+    }
+
+    /// <summary>
+    /// Mostra onde o documento e a pasta de trabalho serão gravados e avisa quando o trabalho já feito para o vídeo
+    /// está na pasta dele e não na escolhida: aí a transcrição, as telas e a análise são feitas de novo.
+    /// </summary>
+    /// <returns>Se a pasta escolhida obriga a refazer o que já estava guardado.</returns>
+    private bool MostrarDestino()
+    {
+        if (video is null || pastaDestino is null)
+            return false;
+        var nome = Path.GetFileNameWithoutExtension(video.Name);
+        var trabalho = PastaTrabalho.Caminho(baseTrabalhoConfig ?? pastaDestino, nome);
+
+        runPastaDestino.Text = Abreviar(pastaDestino);
+        ((TextBlock)runPastaDestino.Parent).ToolTip = pastaDestino;
+        txtArquivosDestino.Text = baseTrabalhoConfig is null
+            ? $"{perfil.NomeArquivo(nome)}  +  {Path.GetFileName(trabalho)}\\ (transcrição, telas e caches)"
+            : $"{perfil.NomeArquivo(nome)}  ·  transcrição, telas e caches em {trabalho} (definido no .env)";
+        txtArquivosDestino.ToolTip = trabalho;
+
+        var trabalhoNaPastaDoVideo = PastaTrabalho.Caminho(video.DirectoryName!, nome);
+        var refaz = baseTrabalhoConfig is null
+                    && !MesmaPasta(trabalho, trabalhoNaPastaDoVideo)
+                    && TemTrabalhoGuardado(trabalhoNaPastaDoVideo)
+                    && !TemTrabalhoGuardado(trabalho);
+        txtAvisoDestino.Text = refaz
+            ? $"Este vídeo já tem transcrição e análise guardadas na pasta dele ({Abreviar(video.DirectoryName!, 40)}). "
+              + "Salvando aqui, tudo é feito de novo e gasta API."
+            : "";
+        txtAvisoDestino.ToolTip = refaz ? trabalhoNaPastaDoVideo : null;
+        txtAvisoDestino.Visibility = refaz ? Visibility.Visible : Visibility.Collapsed;
+        return refaz;
+    }
+
+    /// <summary>Caminho longo com o meio trocado por "…", para o fim (a pasta que importa) continuar visível.</summary>
+    private static string Abreviar(string caminho, int maximo = 55)
+    {
+        if (caminho.Length <= maximo)
+            return caminho;
+        var partes = caminho.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length <= 3)
+            return caminho;
+        var fim = $"{partes[^2]}{Path.DirectorySeparatorChar}{partes[^1]}";
+        if (Path.GetPathRoot(caminho) is not { Length: > 0 } raiz || raiz.Length + fim.Length + 2 > maximo)
+            fim = partes[^1];
+        return $"{Path.GetPathRoot(caminho)}…{Path.DirectorySeparatorChar}{fim}";
+    }
+
+    private static bool TemTrabalhoGuardado(string pasta) =>
+        Directory.Exists(pasta) && Directory.EnumerateFileSystemEntries(pasta).Any();
+
+    private static bool MesmaPasta(string a, string b) =>
+        string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)), StringComparison.OrdinalIgnoreCase);
 
     private void TirarVideo_Click(object sender, RoutedEventArgs e) => NovoVideo();
 
@@ -239,6 +317,7 @@ public partial class MainWindow : Window
             return;
         video = null;
         infoVideo = null;
+        pastaDestino = null;
         ultimoResultado = null;
         txtContexto.Text = "";
         LimparRefazer();
@@ -262,6 +341,7 @@ public partial class MainWindow : Window
 
         acaoTentarDeNovo = () => _ = GerarAsync();
         var arquivo = video;
+        var pastaSaida = pastaDestino ?? arquivo.DirectoryName!;
         var opcoes = new OpcoesProcessamento(
             Retranscrever: chkRetranscrever.IsChecked == true,
             Reanalisar: chkReanalisar.IsChecked == true,
@@ -293,7 +373,7 @@ public partial class MainWindow : Window
             opcoes = opcoes with { BasePastaTrabalho = config.PastaTrabalho };
             // Fora da thread da tela: a escolha dos quadros lê o vídeo inteiro e não pode travar a janela.
             var resultado = await Task.Run(() => new ProcessadorMinuta(config, Http)
-                .ProcessarAsync(arquivo, arquivo.DirectoryName!, opcoes, progressoTexto, token, progressoEtapas), token);
+                .ProcessarAsync(arquivo, pastaSaida, opcoes, progressoTexto, token, progressoEtapas), token);
 
             ultimoResultado = resultado;
             contextoDoResultado = opcoes.Contexto;
@@ -319,7 +399,7 @@ public partial class MainWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             MostrarErro("Não deu para gravar ou ler um arquivo.",
-                "Confira se a pasta do vídeo permite gravar e se o documento não está aberto em outro programa.",
+                "Confira se a pasta escolhida em \"Salvar em\" permite gravar e se o documento não está aberto em outro programa.",
                 ex.Message, EtapaAtual());
         }
         catch (Exception ex)
@@ -405,7 +485,7 @@ public partial class MainWindow : Window
 
         MostrarCitacoes(numeros);
 
-        runSalvoPasta.Text = Path.GetDirectoryName(caminhoDocumento);
+        runSalvoPasta.Text = Abreviar(Path.GetDirectoryName(caminhoDocumento)!);
         runSalvoArquivo.Text = Path.GetFileName(caminhoDocumento);
         txtSalvo.ToolTip = caminhoDocumento;
 
@@ -457,6 +537,8 @@ public partial class MainWindow : Window
             return;
         perfil = PerfisDocumento.Obter(id);
         txtDescricaoFormato.Text = Formatos[id].Descricao;
+        if (estado == Estado.Escolhido)
+            MostrarDestino(); // o nome do documento muda com o formato
 
         // Depois de gerar, trocar o formato só remonta o documento a partir do que já foi feito: nenhuma API.
         if (estado == Estado.Concluido && ultimoResultado is not null && video is not null)

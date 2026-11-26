@@ -69,6 +69,7 @@ dotnet run --project src/Minuta.Desktop
 ```
 
 - Arraste o vídeo para a janela (ou use "Escolher vídeo…"), escolha o formato e clique em **Gerar documento**.
+- Em **Salvar em**, escolha onde ficam o documento e a pasta de trabalho (o padrão é a pasta do vídeo). Se o vídeo já foi processado em outra pasta, a janela avisa que tudo será refeito e gasta API.
 - Durante o processamento aparecem as etapas, e dá para cancelar: o que já foi feito fica guardado.
 - No fim, a tela mostra quantas citações foram conferidas no vídeo, com os botões para abrir, copiar, abrir a pasta ou salvar uma cópia.
 - Trocar o formato depois de gerar refaz o documento na hora, sem chamar API.
