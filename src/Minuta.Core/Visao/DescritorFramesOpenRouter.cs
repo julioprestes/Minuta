@@ -49,8 +49,10 @@ public sealed class DescritorFramesOpenRouter(HttpClient http, string apiKey, st
         Devolva um item por frame, com o número do frame informado.
         """;
 
+    /// <param name="aoIniciarLote">Chamado antes de cada lote com (número do lote, total de lotes), para a interface.</param>
     public async Task<DescricaoVisual> DescreverAsync(
-        FramesExtraidos frames, IProgress<string>? progresso = null, CancellationToken cancelamento = default)
+        FramesExtraidos frames, IProgress<string>? progresso = null, CancellationToken cancelamento = default,
+        Action<int, int>? aoIniciarLote = null)
     {
         var chamador = new ChamadorComTentativas(http, "OpenRouter") { EsperaEntreTentativas = EsperaEntreTentativas };
         var lotes = frames.Frames.Chunk(FramesPorLote).ToList();
@@ -59,6 +61,7 @@ public sealed class DescritorFramesOpenRouter(HttpClient http, string apiKey, st
 
         for (var i = 0; i < lotes.Count; i++)
         {
+            aoIniciarLote?.Invoke(i + 1, lotes.Count);
             progresso?.Report($"Descrevendo as telas com {modelo} (lote {i + 1} de {lotes.Count})...");
             var corpo = MontarCorpo(frames.Pasta, lotes[i], anterior);
 

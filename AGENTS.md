@@ -90,18 +90,31 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - Prompt da análise `VersaoPrompt` 6: um card por pedido, com o título sendo o pedido em uma frase, com a tela.
   - `GeradorDocumento.Pedidos`: os títulos dos cards mais as regras que nenhum card cobre (as que não citam o mesmo momento do vídeo que algum card).
   - Testado nos fictícios (com fala: 1 pedido, sem repetir a regra; mudo: nenhum pedido) e no vídeo real, aprovado pelo desenvolvedor.
+- Limitação conhecida do modelo gratuito: um pedido dito em várias falas seguidas pode virar card na tela errada, com a citação conferida (ver DECISOES). A conferência garante que o trecho existe, não que foi entendido.
+
+**Fase 4, em andamento (interface WPF, layout baseado no modelo "F" do Claude Design):**
+- ✅ Etapa 1, janela principal (`Minuta.Desktop`):
+  - Opções à esquerda (formato em "pílulas", contexto, "Não enviar as telas", opções avançadas) e, à direita, um painel por estado: vazio (arrastar ou escolher), vídeo escolhido (`ffprobe`: duração, tem áudio), processando (lista de etapas, cancelar), concluído (citações conferidas, abrir, copiar, abrir pasta, salvar cópia) e erro (mensagem, o que fazer, onde parou, se gastou API).
+  - Core: `ProgressoEtapa` (etapa e situação, parâmetro opcional do `ProcessarAsync`; o console não muda), `ProcessadorMinuta.GravarDocumento` (trocar o formato depois de gerar não chama API) e `NumerosDocumento` (palavras, itens por seção e citações).
+  - Cores e estilos em `App.xaml` (um dicionário só, para tema escuro ou cor da empresa depois); ícones da fonte do Windows; sem pacotes e sem MVVM.
+  - Configuração: o `.env` procurado da pasta do programa para cima. O ⚙ abre o `.env` no Bloco de Notas.
+  - Aceita o vídeo como argumento (arrastar sobre o `.exe`).
+  - Testado com os vídeos fictícios: gerar, cancelar no meio, trocar o formato sem API, erro de arquivo inválido.
 
 **Próximos passos, em ordem de prioridade** (cada um precisa de liberação):
-1. Perfis personalizados lidos de pasta local fora do git.
-2. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
-3. Fase 3 (áudio longo), se aparecer necessidade.
-4. Fase 4 (interface WPF).
-- Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas.
+1. Fase 4, Etapa 2: tela de configurações (chaves mascaradas, modelos, idioma, glossário, pasta de trabalho, "Testar"), salva em `%APPDATA%\Minuta`; abre sozinha na primeira execução.
+2. Fase 4, Etapa 3: lembrar as últimas escolhas, ícone, publicar um `.exe` que não precise do SDK, orientação sobre o FFmpeg.
+3. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
+4. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
+5. Fase 3 (áudio longo), se aparecer necessidade.
+- Perfis personalizados lidos de pasta local: só se fizer falta.
+- Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas; pedir que cada card cite também a fala que diz onde fica (tela/menu).
 
 **Para rodar numa máquina nova:**
 1. Instalar o .NET 10 SDK e o FFmpeg (`winget install Gyan.FFmpeg`, depois abrir um terminal novo).
 2. Copiar `.env.example` para `.env` e preencher as chaves.
 3. Rodar `dotnet test` e `dotnet run --project src/Minuta.Cli -- --checar`.
+4. Interface: `dotnet run --project src/Minuta.Desktop`.
 
 ## Regras de trabalho
 - Plano curto primeiro; código só depois da aprovação do desenvolvedor.

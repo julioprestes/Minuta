@@ -47,13 +47,19 @@ public sealed record ResultadoProcessamento(
 public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http)
 {
     /// <param name="pastaSaida">Onde gravar o documento. O resto vai para a pasta de trabalho.</param>
+    /// <param name="progresso">Frases de progresso (console).</param>
+    /// <param name="etapas">Progresso por etapa (interface).</param>
     public async Task<ResultadoProcessamento> ProcessarAsync(
         FileInfo video,
         string pastaSaida,
         OpcoesProcessamento opcoes,
         IProgress<string>? progresso = null,
-        CancellationToken cancelamento = default)
+        CancellationToken cancelamento = default,
+        IProgress<ProgressoEtapa>? etapas = null)
     {
+        void Etapa(EtapaMinuta etapa, SituacaoEtapa situacao, string? detalhe = null) =>
+            etapas?.Report(new ProgressoEtapa(etapa, situacao, detalhe));
+
         var nome = Path.GetFileNameWithoutExtension(video.Name);
         var perfil = opcoes.Perfil ?? PerfisDocumento.Analise;
         var caminhoDocumento = Path.Combine(pastaSaida, perfil.NomeArquivo(nome));
@@ -82,17 +88,31 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
                 info.TemVideo ? "Sem áudio, o Minuta depende das telas: rode sem --sem-visao." : null);
 
         // Trilha visual: frames da tela (local) e a descrição de cada um (modelo de visão).
-        var frames = opcoes.SemVisao || !info.TemVideo
-            ? null
-            : await ObterFramesAsync(video, ffmpeg, trabalho, opcoes, progresso, cancelamento);
+        FramesExtraidos? frames = null;
+        if (opcoes.SemVisao || !info.TemVideo)
+        {
+            var motivo = opcoes.SemVisao ? "telas não enviadas" : "o arquivo não tem imagem";
+            Etapa(EtapaMinuta.EscolherTelas, SituacaoEtapa.Pulada, motivo);
+            Etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Pulada, motivo);
+        }
+        else
+        {
+            Etapa(EtapaMinuta.EscolherTelas, SituacaoEtapa.Iniciada);
+            frames = await ObterFramesAsync(video, ffmpeg, trabalho, opcoes, progresso, cancelamento);
+            Etapa(EtapaMinuta.EscolherTelas, frames.Reaproveitados ? SituacaoEtapa.Reaproveitada : SituacaoEtapa.Concluida,
+                Contar(frames.Frames.Count, "quadro", "quadros"));
+        }
+
         var caminhoVisao = Path.Combine(trabalho, nome + ArquivoVisao.Sufixo);
-        var visao = frames is null || frames.Frames.Count == 0
-            ? null
-            : await ObterVisaoAsync(video, frames, caminhoVisao, opcoes, progresso, cancelamento);
+        DescricaoVisual? visao = null;
+        if (frames is { Frames.Count: > 0 })
+            visao = await ObterVisaoAsync(video, frames, caminhoVisao, opcoes, progresso, Etapa, cancelamento);
+        else if (frames is not null)
+            Etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Pulada, "nenhuma tela escolhida");
 
         // Trilha de áudio.
         var (transcricao, transcricaoReaproveitada) = await ObterTranscricaoAsync(
-            video, ffmpeg, info, trabalho, caminhoJson, caminhoTexto, opcoes, progresso, cancelamento);
+            video, ffmpeg, info, trabalho, caminhoJson, caminhoTexto, opcoes, progresso, Etapa, cancelamento);
         if (transcricao.Vazia)
         {
             if (visao is null || visao.Telas.All(t => t.Vazia))
@@ -111,18 +131,23 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
         var analiseReaproveitada = analise is not null;
 
         if (analiseReaproveitada)
+        {
             progresso?.Report("Análise reaproveitada (use --reanalisar para refazer).");
+            Etapa(EtapaMinuta.Analisar, SituacaoEtapa.Reaproveitada, DetalheCitacoes(analise!));
+        }
         else
         {
             progresso?.Report($"Analisando com {config.ModeloAnalise} (OpenRouter)...");
+            Etapa(EtapaMinuta.Analisar, SituacaoEtapa.Iniciada);
             analise = await new RedatorOpenRouter(http, config.OpenRouterApiKey, config.ModeloAnalise)
                 .AnalisarAsync(transcricao with { Origem = OrigemTranscricao.De(video) }, visao, opcoes.Contexto, cancelamento);
             ArquivoAnalise.Salvar(analise, caminhoAnalise);
+            Etapa(EtapaMinuta.Analisar, SituacaoEtapa.Concluida, DetalheCitacoes(analise));
         }
 
         progresso?.Report($"Montando o documento ({perfil.Titulo})...");
+        Etapa(EtapaMinuta.MontarDocumento, SituacaoEtapa.Iniciada);
         var agora = DateTime.Now;
-        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
         // A lista das telas fica na pasta de trabalho, ao lado dos frames, para não poluir o documento.
         string? caminhoTelas = null;
@@ -130,26 +155,56 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
         {
             caminhoTelas = Path.Combine(trabalho, nome + DocumentoTelas.Sufixo);
             var framesVistosDaLista = frames is null ? null : Core.PastaTrabalho.Relativo(trabalho, frames.Pasta);
-            File.WriteAllText(caminhoTelas, DocumentoTelas.Gerar(visao, video.Name, framesVistosDaLista, agora), utf8);
+            File.WriteAllText(caminhoTelas, DocumentoTelas.Gerar(visao, video.Name, framesVistosDaLista, agora), Utf8);
         }
+
+        var resultado = new ResultadoProcessamento(
+            transcricao, caminhoTexto, transcricaoReaproveitada, analise!, caminhoAnalise, analiseReaproveitada, caminhoDocumento,
+            frames, visao, visao is null ? null : caminhoVisao, caminhoTelas, trabalho);
+        GravarDocumento(resultado, video.Name, perfil, opcoes.Contexto, agora);
+        Etapa(EtapaMinuta.MontarDocumento, SituacaoEtapa.Concluida);
+        return resultado;
+    }
+
+    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
+
+    /// <summary>
+    /// Grava o documento de um perfil a partir de um resultado já processado, na pasta de <see cref="ResultadoProcessamento.CaminhoDocumento"/>.
+    /// Não chama API: é o que a interface usa ao trocar o formato depois de gerar.
+    /// </summary>
+    /// <returns>Caminho do documento gravado (<c>&lt;video&gt;.&lt;perfil&gt;.md</c>).</returns>
+    public static string GravarDocumento(
+        ResultadoProcessamento resultado, string nomeArquivoVideo, PerfilDocumento perfil, string? contexto, DateTime? geradoEm = null)
+    {
+        var pastaSaida = Path.GetDirectoryName(resultado.CaminhoDocumento)!;
+        var caminho = Path.Combine(pastaSaida, perfil.NomeArquivo(Path.GetFileNameWithoutExtension(nomeArquivoVideo)));
 
         // Os caminhos no documento são relativos a ele, para os links funcionarem e a pasta poder ser movida junto.
         Directory.CreateDirectory(pastaSaida);
-        string Rel(string caminho) => Core.PastaTrabalho.Relativo(pastaSaida, caminho);
-        var documento = GeradorDocumento.Gerar(analise!, transcricao, perfil, video.Name, agora, new ExtrasDocumento
-        {
-            ArquivoTranscricao = transcricao.Vazia ? null : Rel(caminhoTexto),
-            Visao = visao,
-            PastaFrames = frames is null ? null : Rel(frames.Pasta),
-            ArquivoTelas = caminhoTelas is null ? null : Rel(caminhoTelas),
-            Contexto = opcoes.Contexto,
-        });
-        File.WriteAllText(caminhoDocumento, documento, utf8);
-
-        return new ResultadoProcessamento(
-            transcricao, caminhoTexto, transcricaoReaproveitada, analise!, caminhoAnalise, analiseReaproveitada, caminhoDocumento,
-            frames, visao, visao is null ? null : caminhoVisao, caminhoTelas, trabalho);
+        string Rel(string c) => Core.PastaTrabalho.Relativo(pastaSaida, c);
+        var documento = GeradorDocumento.Gerar(
+            resultado.Analise, resultado.Transcricao, perfil, nomeArquivoVideo, geradoEm ?? DateTime.Now, new ExtrasDocumento
+            {
+                ArquivoTranscricao = resultado.Transcricao.Vazia ? null : Rel(resultado.CaminhoTranscricaoTexto),
+                Visao = resultado.Visao,
+                PastaFrames = resultado.Frames is null ? null : Rel(resultado.Frames.Pasta),
+                ArquivoTelas = resultado.CaminhoTelas is null ? null : Rel(resultado.CaminhoTelas),
+                Contexto = contexto,
+            });
+        File.WriteAllText(caminho, documento, Utf8);
+        return caminho;
     }
+
+    private static string DetalheCitacoes(AnaliseVideo analise)
+    {
+        var citacoes = analise.TodasAsCitacoes.ToList();
+        return $"{citacoes.Count(c => c.Conferida)} de {citacoes.Count} citações conferidas";
+    }
+
+    private static string Contar(int n, string singular, string plural) => $"{n} {(n == 1 ? singular : plural)}";
+
+    private static int ContarPalavras(Transcricao t) =>
+        t.Segmentos.Sum(s => s.Texto.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length);
 
     /// <summary>Transcrição vazia para vídeos sem trilha de áudio (só a tela).</summary>
     private Transcricao SemAudio(FileInfo video, InfoMidia info) =>
@@ -157,21 +212,29 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
 
     private async Task<DescricaoVisual> ObterVisaoAsync(
         FileInfo video, FramesExtraidos frames, string caminho, OpcoesProcessamento opcoes,
-        IProgress<string>? progresso, CancellationToken cancelamento)
+        IProgress<string>? progresso, Action<EtapaMinuta, SituacaoEtapa, string?> etapa, CancellationToken cancelamento)
     {
         var modelo = config.ModeloVisaoEfetivo!; // a análise já exige o modelo, então aqui ele existe
         if (!opcoes.Redescrever
             && ArquivoVisao.Carregar(caminho, video, modelo, DescritorFramesOpenRouter.VersaoPrompt, frames.Frames) is { } salva)
         {
             progresso?.Report("Descrição das telas reaproveitada (use --redescrever para refazer).");
+            etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Reaproveitada, DetalheTelas(salva));
             return salva;
         }
 
+        etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Iniciada, null);
         var visao = await new DescritorFramesOpenRouter(http, config.OpenRouterApiKey!, modelo)
-            .DescreverAsync(frames, progresso, cancelamento) with { Origem = OrigemTranscricao.De(video) };
+            .DescreverAsync(frames, progresso, cancelamento,
+                aoIniciarLote: (lote, total) => etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Iniciada, $"lote {lote} de {total}"))
+            with { Origem = OrigemTranscricao.De(video) };
         ArquivoVisao.Salvar(visao, caminho);
+        etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Concluida, DetalheTelas(visao));
         return visao;
     }
+
+    private static string DetalheTelas(DescricaoVisual visao) =>
+        Contar(visao.TelasDistintas().Count, "tela distinta", "telas distintas");
 
     private static async Task<FramesExtraidos> ObterFramesAsync(
         FileInfo video, FerramentasFfmpeg ffmpeg, string pastaSaida, OpcoesProcessamento opcoes,
@@ -189,11 +252,14 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
     /// <summary>Transcrição salva ou nova. Pode voltar vazia (sem fala); quem chama decide se isso é erro.</summary>
     private async Task<(Transcricao, bool Reaproveitada)> ObterTranscricaoAsync(
         FileInfo video, FerramentasFfmpeg ffmpeg, InfoMidia info, string pastaSaida, string caminhoJson, string caminhoTexto,
-        OpcoesProcessamento opcoes, IProgress<string>? progresso, CancellationToken cancelamento)
+        OpcoesProcessamento opcoes, IProgress<string>? progresso, Action<EtapaMinuta, SituacaoEtapa, string?> etapa,
+        CancellationToken cancelamento)
     {
         if (!info.TemAudio)
         {
             progresso?.Report("O vídeo não tem áudio: a análise usa só as telas.");
+            etapa(EtapaMinuta.ExtrairAudio, SituacaoEtapa.Pulada, "o vídeo não tem áudio");
+            etapa(EtapaMinuta.Transcrever, SituacaoEtapa.Pulada, "o vídeo não tem áudio");
             return (SemAudio(video, info), false);
         }
 
@@ -209,6 +275,8 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
         if (!opcoes.Retranscrever && ArquivoTranscricao.Carregar(caminhoJson, video, glossario?.Prompt) is { } salva)
         {
             progresso?.Report("Transcrição reaproveitada (use --retranscrever para refazer).");
+            etapa(EtapaMinuta.ExtrairAudio, SituacaoEtapa.Reaproveitada, null);
+            etapa(EtapaMinuta.Transcrever, SituacaoEtapa.Reaproveitada, Contar(ContarPalavras(salva), "palavra", "palavras"));
             return (salva, true);
         }
 
@@ -218,14 +286,17 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
                 "Crie uma chave em https://console.groq.com/keys e coloque no .env.");
 
         progresso?.Report("Extraindo o áudio...");
+        etapa(EtapaMinuta.ExtrairAudio, SituacaoEtapa.Iniciada, null);
         var audio = await new ExtratorAudio(ffmpeg).ExtrairAsync(video, pastaSaida, cancelamento);
         progresso?.Report($"Áudio: {audio.Bytes / 1_000_000.0:N1} MB, duração {(audio.Duracao is { } d ? Transcricao.FormatarTempo(d) : "desconhecida")}.");
+        etapa(EtapaMinuta.ExtrairAudio, SituacaoEtapa.Concluida, $"{audio.Bytes / 1_000_000.0:N1} MB");
 
         // Resposta do Groq como chegou, para diagnosticar erros de transcrição (ex.: texto cortado).
         var caminhoRespostaBruta = Path.Combine(pastaSaida,
             Path.GetFileNameWithoutExtension(video.Name) + ArquivoTranscricao.SufixoRespostaBruta);
 
         progresso?.Report($"Transcrevendo com {config.ModeloTranscricao} (Groq)...");
+        etapa(EtapaMinuta.Transcrever, SituacaoEtapa.Iniciada, null);
         var transcricao = await new TranscritorGroq(
                 http, config.GroqApiKey, config.ModeloTranscricao, config.Idioma, glossario?.Prompt)
             .TranscreverAsync(audio.Caminho, caminhoRespostaBruta, cancelamento);
@@ -236,6 +307,7 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
         };
 
         ArquivoTranscricao.Salvar(transcricao, caminhoJson, caminhoTexto);
+        etapa(EtapaMinuta.Transcrever, SituacaoEtapa.Concluida, Contar(ContarPalavras(transcricao), "palavra", "palavras"));
         return (transcricao, false);
     }
 }

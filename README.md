@@ -29,7 +29,7 @@ linha do tempo ─▶ modelo de linguagem (OpenRouter) ─▶ JSON validado ─�
 
 A análise é feita uma vez e salva: trocar de perfil só remonta o documento, sem chamar API.
 
-Perfis personalizados podem ficar em pasta local, fora do repositório.
+Perfis personalizados, em pasta local fora do repositório, ficam como ideia para quando fizerem falta.
 
 ## Roteiro
 
@@ -38,10 +38,10 @@ Perfis personalizados podem ficar em pasta local, fora do repositório.
 | 1 | Console: vídeo com áudio → transcrição → documento, perfis *Análise* e *Ata* | concluída |
 | 2 | Trilha visual: frames por mudança de tela, descritos por modelo de visão e somados à linha do tempo; também vídeos sem fala | concluída |
 | 3 | Áudio longo (divisão acima do limite de upload, ~1h40) | quando houver necessidade |
-| 4 | Interface desktop (WPF) | planejada |
+| 4 | Interface desktop (WPF) | em andamento: janela principal pronta |
 | depois | **Importar transcrição pronta** (Claude Meetings, `.vtt`/`.srt`) para reuniões, provedores configuráveis, **modo local** (nada sai da máquina), gravação de tela com registro dos cliques | ideias |
 
-Próximo: perfis personalizados lidos de pasta local e importação de transcrição pronta.
+Próximo: tela de configurações da interface, depois um `.exe` que não precise do SDK.
 
 ## Estrutura
 
@@ -49,7 +49,7 @@ Próximo: perfis personalizados lidos de pasta local e importação de transcri�
 |---|---|
 | `src/Minuta.Core` | Biblioteca com toda a lógica (configuração, mídia, transcrição, análise, documento). |
 | `src/Minuta.Cli` | Programa de console `minuta`. |
-| `src/Minuta.Desktop` | Interface WPF (Fase 4; por enquanto vazia). |
+| `src/Minuta.Desktop` | Interface WPF: arrastar o vídeo, escolher o formato, gerar e abrir/copiar o documento. |
 | `tests/Minuta.Core.Tests` | Testes xUnit; os de mídia geram vídeos sintéticos com o próprio FFmpeg. |
 
 ## Pré-requisitos
@@ -61,6 +61,20 @@ Próximo: perfis personalizados lidos de pasta local e importação de transcri�
 ## Uso
 
 Copie `.env.example` para `.env` e preencha as chaves.
+
+**Interface.**
+
+```bash
+dotnet run --project src/Minuta.Desktop
+```
+
+- Arraste o vídeo para a janela (ou use "Escolher vídeo…"), escolha o formato e clique em **Gerar documento**.
+- Durante o processamento aparecem as etapas, e dá para cancelar: o que já foi feito fica guardado.
+- No fim, a tela mostra quantas citações foram conferidas no vídeo, com os botões para abrir, copiar, abrir a pasta ou salvar uma cópia.
+- Trocar o formato depois de gerar refaz o documento na hora, sem chamar API.
+- Por enquanto, a interface usa o mesmo `.env` do console, e o ⚙ abre esse arquivo.
+
+**Console.**
 
 ```bash
 dotnet run --project src/Minuta.Cli -- --checar

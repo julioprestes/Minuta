@@ -282,6 +282,25 @@ Mudanças:
   - Uma regra está coberta quando cita o mesmo momento do vídeo (tempo e origem, fala ou tela) que algum card.
   - Assim, se o modelo voltar a juntar pedidos, o que ficou só como regra aparece mesmo assim. Não é preciso comparar textos, que o modelo escreve de jeitos diferentes.
 
+## 2026-11-24 — Limitação conhecida: citação conferida não é interpretação certa
+
+- **O que aconteceu (vídeo real, descrito de forma genérica):** um pedido foi dito em várias falas seguidas: a condição ("quando houver um cadastro X"), o caminho até a tela, onde fica o campo e o que ele deve mostrar. O card saiu na tela da condição, e não na tela do campo. Ele citou só a última fala, e a citação estava conferida.
+- **Por quê:** a informação estava inteira na transcrição; o modelo gratuito não juntou as falas (o prompt v4 já avisa que a frase continua na fala seguinte). Entre uma execução e outra o resultado varia.
+- **Decisão:** seguir com o modelo gratuito nos testes. Hipótese (não testada): um modelo maior junta as falas. Ideia para depois: pedir que cada card cite também a fala que diz onde fica.
+- **Lição:** a conferência garante que o trecho existe no vídeo, não que foi entendido. Por isso o documento traz os tempos, e a interface diz isso ao lado do número de citações conferidas.
+
+## 2026-11-26 — Interface (Fase 4, etapa 1)
+
+- **Ordem:** a interface veio antes dos perfis personalizados, que só entram se fizerem falta. Ela é o que tira o Minuta do terminal para quem não é técnico.
+- **Layout:** baseado no modelo "F" feito no Claude Design. Opções à esquerda e, à direita, um painel por estado (vazio, vídeo escolhido, processando, concluído, erro), com uma barra de atalhos no rodapé. O documento **não** aparece no app: ele é aberto, copiado ou salvo.
+- **Sem MVVM e sem pacotes.** É uma janela só; o code-behind basta. O que dá para testar sem WPF ficou no Core (`NumerosDocumento`, `GravarDocumento`).
+- **Progresso por etapa:** `ProcessarAsync` ganhou um `IProgress<ProgressoEtapa>` opcional (etapa, situação, detalhe). O console continua com as frases. A barra mostra etapas concluídas, não porcentagem nem "faltam X s": não há estimativa confiável de tempo, e número inventado contradiz o Minuta.
+- **Trocar o formato depois de gerar** usa `ProcessadorMinuta.GravarDocumento` com o resultado em memória, em vez de rodar o pipeline de novo. Assim é garantido que não chama API, mesmo que o contexto tenha sido editado depois.
+- **"Nada foi enviado · nenhum crédito gasto"** só aparece no erro quando nenhuma etapa que chama API (ler telas, transcrever, analisar) chegou a começar.
+- **Opções de refazer** desmarcam sozinhas depois de gerar, porque gastam API. "Analisar de novo" (no concluído) existe porque o modelo gratuito varia.
+- **Fora desta etapa:** barra de título personalizada (fica a do Windows, mais estável), miniatura do vídeo, resolução, estimativa de tempo, notificação do Windows (precisaria de pacote; no lugar, progresso e piscar no ícone da barra de tarefas) e ajuda (F1). A tela de configurações é a etapa 2; por enquanto o ⚙ abre o `.env`.
+- **Tema:** cores, fontes e estilos em `App.xaml`, num dicionário só. O tema Fluent embutido no WPF foi descartado porque o layout usa estilos próprios.
+
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 
 | Provedor | Limite |
