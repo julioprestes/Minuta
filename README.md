@@ -1,4 +1,4 @@
-<img src="src/Minuta.Desktop/Recursos/icone-256.png" width="96" alt="Logo do Minuta: balão de fala com aspas e um selo M">
+<img src="src/Minuta.Desktop/Recursos/icone-256.png" width="96" alt="Logo do Minuta">
 
 # Minuta
 
@@ -16,13 +16,13 @@ linha do tempo ─▶ modelo de linguagem (OpenRouter) ─▶ JSON validado ─�
 ```
 
 - **Nada é inventado:** o que não está no vídeo vira dúvida em aberto. A citação que não for achada na transcrição ou nas telas é sinalizada.
-- **O modelo devolve dados, não texto:** o Markdown é montado pelo código, em três formatos: *Análise* (padrão), *Resumo* e *Ata de reunião*.
-- **Nada é feito duas vezes:** transcrição, telas e análise ficam guardadas numa pasta de trabalho, então trocar de formato não chama nenhuma API.
+- O Markdown é montado pelo código, em três formatos: *Análise* (padrão), *Resumo* e *Ata de reunião*.
+- Transcrição, telas e análise ficam guardadas numa pasta de trabalho, então trocar de formato não chama nenhuma API.
 
 ## Tecnologias
 
 - **Linguagem:** C# / .NET 10
-- **Interface:** WPF, sem pacotes externos
+- **Interface:** WPF
 - **Mídia:** FFmpeg (áudio e quadros do vídeo)
 - **IA:** Whisper via Groq (transcrição) e modelos via OpenRouter (análise e visão), com saída em JSON Schema
 - **Testes:** xUnit
