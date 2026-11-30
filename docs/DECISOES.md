@@ -316,6 +316,20 @@ Mudanças:
 - **FFmpeg:** o PATH do programa é o de quando ele abriu, então instalar o FFmpeg com o Minuta aberto não adiantava. Agora o `LocalizadorFfmpeg` também olha o PATH do usuário e do sistema lidos na hora, as pastas do winget e a pasta do programa (para levar `ffmpeg.exe` junto). O PATH do processo continua tendo prioridade. Não baixamos nem instalamos nada pelo app: ele só mostra e copia o comando.
 - **`.exe`:** autocontido e em arquivo único, com compressão (~62 MB), para rodar sem o .NET instalado. Sem trimming (o WPF não suporta). As opções ficam no comando do README, não no `.csproj`, para não mudar o `dotnet build` normal; os perfis `.pubxml` são ignorados pelo `.gitignore`.
 
+## 2026-11-26 — Configurações e ajustes de uso (Fase 4, etapa 2)
+
+- **Onde gravar:** no mesmo `.env` do console, em vez de `%APPDATA%\Minuta` como estava planejado. Assim console e interface usam a mesma configuração, e quem preferir editar à mão continua podendo ("Abrir o .env no Bloco de Notas"). Sem `.env`, ele é criado na pasta do programa.
+- **Segurança:** a tela não muda o risco: as chaves já ficavam em texto puro no `.env`, na conta do usuário. Ela só evita expô-las na tela (campo de senha; o olho mostra quando o usuário pede). Criptografar o `.env` (DPAPI) foi descartado por ora: o console também precisaria ler, e o ganho é pequeno numa máquina pessoal.
+- **Gravar sem estragar o arquivo:** `ArquivoEnv.Atualizar` troca só o valor das chaves conhecidas; comentários, linhas em branco, ordem e chaves desconhecidas ficam. Grava num `.tmp` e troca, para não deixar um `.env` pela metade.
+- **"Testar" sem gastar crédito:** Groq `GET /openai/v1/models` (confere a chave e se o Whisper escolhido existe); OpenRouter `GET /api/v1/key` (confere a chave) e `GET /api/v1/models` (lista pública: o modelo existe, aceita `response_format`/`structured_outputs` e, o da visão, `image` em `input_modalities`). Usa o que está nos campos, antes de salvar.
+- **Primeira vez:** se faltam chaves ou o modelo da análise (`Pendencias()`), as configurações abrem antes de tudo.
+- **Variável do Windows vale mais que o `.env`** (regra antiga). A tela avisa quando alguma está definida, senão mudar o campo parece não funcionar.
+- **Ajustes de uso:**
+  - Formatos viraram cartões com nome e uma linha do que trazem, com borda: sem fundo, as opções não pareciam clicáveis. Análise é o padrão (é o perfil principal).
+  - "Ata" virou "Ata de reunião".
+  - O placeholder do contexto ficou curto ("Ex.: texto do chamado") e some ao clicar; a explicação foi para uma linha embaixo da caixa.
+  - As caixas de texto aplicavam o `Padding` duas vezes (no estilo e no próprio controle): o texto ficava mais para dentro que o placeholder.
+
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 
 | Provedor | Limite |

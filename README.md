@@ -8,7 +8,7 @@ O foco são os **vídeos de análise e de relato de erro**: alguém mostra um fl
 
 **E as reuniões ao vivo?** Ferramentas como o Claude Meetings já tomam notas e geram ações em chamadas ao vivo; o Minuta não compete com elas. Para reuniões, o plano é **importar a transcrição pronta** dessas ferramentas (ou um `.vtt`/`.srt`) e gerar a partir dela o mesmo documento de desenvolvimento, com as citações conferidas.
 
-> Em desenvolvimento. Fases 1 (console, áudio) e 2 (telas) concluídas.
+> Em desenvolvimento. Fases 1 (console, áudio), 2 (telas) e 4 (interface) concluídas.
 
 ## Como funciona
 
@@ -40,10 +40,10 @@ Perfis personalizados, em pasta local fora do repositório, ficam como ideia par
 | 1 | Console: vídeo com áudio → transcrição → documento, perfis *Análise* e *Ata* | concluída |
 | 2 | Trilha visual: frames por mudança de tela, descritos por modelo de visão e somados à linha do tempo; também vídeos sem fala | concluída |
 | 3 | Áudio longo (divisão acima do limite de upload, ~1h40) | quando houver necessidade |
-| 4 | Interface desktop (WPF) | em andamento: janela principal, ícone e `.exe` prontos |
+| 4 | Interface desktop (WPF) | concluída: janela, configurações, ícone e `.exe` (tema escuro, opcional, fica para depois) |
 | depois | **Importar transcrição pronta** (Claude Meetings, `.vtt`/`.srt`) para reuniões, provedores configuráveis, **modo local** (nada sai da máquina), gravação de tela com registro dos cliques | ideias |
 
-Próximo: tela de configurações da interface, para o `.exe` não depender de um `.env` escrito à mão.
+Próximo: importar transcrição pronta para reuniões.
 
 ## Estrutura
 
@@ -62,9 +62,7 @@ Próximo: tela de configurações da interface, para o `.exe` não depender de u
 
 ## Uso
 
-Copie `.env.example` para `.env` e preencha as chaves.
-
-**Interface.**
+**Interface.** Na primeira vez, a tela de configurações abre sozinha para as chaves e o modelo. Pelo console, copie `.env.example` para `.env` e preencha.
 
 ```bash
 dotnet run --project src/Minuta.Desktop
@@ -75,7 +73,7 @@ dotnet run --project src/Minuta.Desktop
 - Durante o processamento aparecem as etapas, e dá para cancelar: o que já foi feito fica guardado.
 - No fim, a tela mostra quantas citações foram conferidas no vídeo, com os botões para abrir, copiar, abrir a pasta ou salvar uma cópia.
 - Trocar o formato depois de gerar refaz o documento na hora, sem chamar API.
-- Por enquanto, a interface usa o mesmo `.env` do console, e o ⚙ abre esse arquivo.
+- O ⚙ abre as configurações: chaves (mascaradas), modelos, idioma, pastas e glossário. Elas são gravadas no mesmo `.env` do console, sem mexer nos comentários. **Testar** confere as chaves, os modelos e o FFmpeg sem gastar crédito.
 - O formato, "Não enviar as telas", a pasta de "Salvar em" e a posição da janela ficam lembrados em `%APPDATA%\Minuta\preferencias.json`.
 - Sem FFmpeg, a tela de erro tem um botão que copia o comando de instalação. Depois de instalar, basta "Tentar de novo".
 
@@ -85,7 +83,7 @@ dotnet run --project src/Minuta.Desktop
 dotnet publish src/Minuta.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publicar
 ```
 
-Ponha o `.env` (e, se quiser, o `glossario.txt`) na mesma pasta do `Minuta.Desktop.exe`. O FFmpeg pode estar instalado ou na pasta do programa (`ffmpeg.exe` e `ffprobe.exe`).
+Na primeira vez, o `.exe` pede as chaves e cria o `.env` na pasta dele (ou usa um `.env` de uma pasta acima). O FFmpeg pode estar instalado ou na pasta do programa (`ffmpeg.exe` e `ffprobe.exe`).
 
 **Console.**
 

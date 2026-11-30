@@ -173,7 +173,7 @@
                     <TextBlock Text="Minuta" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Click="Configuracoes_Click" ToolTip="Configurações (por enquanto, abre o .env)"
+                        Click="Configuracoes_Click" ToolTip="Configurações"
                         AutomationProperties.Name="Configurações">
                     <TextBlock Style="{StaticResource Icone}" Text="&#xE713;" FontSize="17" />
                 </Button>
@@ -200,15 +200,14 @@
                         </Border>
 
                         <StackPanel Margin="0,8,0,0">
+                            <!-- DataContext = a linha de descrição mostrada dentro do cartão. -->
                             <RadioButton x:Name="rbResumo" Style="{StaticResource Pilula}" GroupName="Formato" Tag="resumo"
-                                         Content="Resumo" Checked="Formato_Checked" />
+                                         Content="Resumo" DataContext="Entender o vídeo sem assistir" Checked="Formato_Checked" />
                             <RadioButton x:Name="rbAnalise" Style="{StaticResource Pilula}" GroupName="Formato" Tag="analise"
-                                         Content="Análise" Checked="Formato_Checked" />
+                                         Content="Análise" DataContext="Regras, tarefas e critérios" Checked="Formato_Checked" />
                             <RadioButton x:Name="rbAta" Style="{StaticResource Pilula}" GroupName="Formato" Tag="ata"
-                                         Content="Ata" Checked="Formato_Checked" />
+                                         Content="Ata de reunião" DataContext="Decisões e próximos passos" Checked="Formato_Checked" />
                         </StackPanel>
-                        <TextBlock x:Name="txtDescricaoFormato" TextWrapping="Wrap" FontSize="13" LineHeight="19"
-                                   Foreground="{StaticResource DestaqueTexto}" Margin="14,8,0,0" />
 
                         <TextBlock Margin="0,22,0,6" Style="{StaticResource Rotulo}">
                             CONTEXTO <Run Text="(opcional)" FontWeight="Normal" />
@@ -217,21 +216,27 @@
                             <TextBox x:Name="txtContexto" Style="{StaticResource Caixa}" Height="86" AcceptsReturn="True"
                                      TextWrapping="Wrap" VerticalContentAlignment="Top"
                                      AutomationProperties.Name="Contexto (opcional)" />
-                            <TextBlock Text="Cole o texto do chamado. Ele orienta, mas não é citado como se fosse do vídeo."
-                                       TextWrapping="Wrap" FontSize="12.5" Margin="11,8,10,0" IsHitTestVisible="False"
+                            <!-- Exemplo dentro da caixa: some ao clicar nela ou ao digitar. -->
+                            <TextBlock Text="Ex.: texto do chamado" FontSize="13" Margin="11,8,10,0" IsHitTestVisible="False"
                                        Foreground="{StaticResource TextoFraco}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Text.Length, ElementName=txtContexto}" Value="0">
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding Text.Length, ElementName=txtContexto}" Value="0" />
+                                                    <Condition Binding="{Binding IsKeyboardFocused, ElementName=txtContexto}" Value="False" />
+                                                </MultiDataTrigger.Conditions>
                                                 <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
+                                            </MultiDataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
                         </Grid>
+                        <TextBlock Text="Orienta a análise, mas não é citado como se fosse do vídeo." TextWrapping="Wrap"
+                                   FontSize="11.5" Foreground="{StaticResource TextoSecundario}" Margin="2,5,0,0" />
 
                         <CheckBox x:Name="chkSemTelas" Content="Não enviar as telas" Margin="0,16,0,0" FontSize="13.5" />
                         <TextBlock Text="As imagens do vídeo vão para um serviço de IA. Marque se houver dados sensíveis."

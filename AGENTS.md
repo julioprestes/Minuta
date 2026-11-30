@@ -92,7 +92,7 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - Testado nos fictícios (com fala: 1 pedido, sem repetir a regra; mudo: nenhum pedido) e no vídeo real, aprovado pelo desenvolvedor.
 - Limitação conhecida do modelo gratuito: um pedido dito em várias falas seguidas pode virar card na tela errada, com a citação conferida (ver DECISOES). A conferência garante que o trecho existe, não que foi entendido.
 
-**Fase 4, em andamento (interface WPF, layout baseado no modelo "F" do Claude Design):**
+**Fase 4, concluída (interface WPF, layout baseado no modelo "F" do Claude Design; a Etapa 4, opcional, fica para depois):**
 - ✅ Etapa 1, janela principal (`Minuta.Desktop`):
   - Opções à esquerda (formato em "pílulas", contexto, "Não enviar as telas", opções avançadas) e, à direita, um painel por estado: vazio (arrastar ou escolher), vídeo escolhido (`ffprobe`: duração, tem áudio), processando (lista de etapas, cancelar), concluído (citações conferidas, abrir, copiar, abrir pasta, salvar cópia) e erro (mensagem, o que fazer, onde parou, se gastou API).
   - Core: `ProgressoEtapa` (etapa e situação, parâmetro opcional do `ProcessarAsync`; o console não muda), `ProcessadorMinuta.GravarDocumento` (trocar o formato depois de gerar não chama API) e `NumerosDocumento` (palavras, itens por seção e citações).
@@ -107,12 +107,17 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - FFmpeg: `LocalizadorFfmpeg` procura também na pasta do programa (e em `ffmpeg\`, `ffmpeg\bin\`), no PATH do usuário e do sistema lidos na hora e nas pastas do winget. Instalar com o app aberto e "Tentar de novo" funciona. Sem FFmpeg, o erro (`FfmpegNaoEncontradoException`) traz o botão "Copiar comando de instalação".
   - `.exe` único e autocontido (~62 MB) com `dotnet publish` (comando no README), em `publicar/` (ignorada pelo git).
   - Testado com o publicado: gerar, erro com `.mp4` falso, escolhas lembradas ao reabrir.
+- ✅ Etapa 2, configurações (`JanelaConfiguracoes`), depois da 3:
+  - Edita o mesmo `.env` do console (`ArquivoEnv.Atualizar`/`Gravar`: troca só os valores, mantém comentários, ordem e outras chaves; cria na pasta do programa se não houver) e o `glossario.txt`.
+  - Chaves mascaradas, com olho para mostrar; links para criar as chaves e ver os modelos; aviso quando uma variável do Windows vale mais que o `.env`.
+  - "Testar" (`VerificadorConfiguracao`) sem gastar crédito: Groq lista os modelos (chave e Whisper), OpenRouter consulta a chave (`/api/v1/key`) e a lista pública de modelos (existe, aceita JSON Schema, a visão aceita imagem); FFmpeg local.
+  - Abre sozinha na primeira vez, quando falta chave ou modelo.
+- ✅ Ajustes pedidos depois do uso: formatos em cartões com uma linha de descrição dentro (a borda mostra que são clicáveis), Análise como padrão, "Ata de reunião", placeholder do contexto que some ao clicar. As caixas de texto aplicavam o espaçamento interno duas vezes (texto e placeholder desalinhados); corrigido no estilo.
 
 **Próximos passos, em ordem de prioridade** (cada um precisa de liberação):
-1. Fase 4, Etapa 2: tela de configurações (chaves mascaradas, modelos, idioma, glossário, pasta de trabalho, "Testar"), salva em `%APPDATA%\Minuta`; abre sozinha na primeira execução. Até lá, o `.exe` publicado lê o `.env` da pasta dele (ou de uma acima).
-2. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
-3. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
-4. Fase 3 (áudio longo), se aparecer necessidade.
+1. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
+2. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
+3. Fase 3 (áudio longo), se aparecer necessidade.
 - Perfis personalizados lidos de pasta local: só se fizer falta.
 - Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas; pedir que cada card cite também a fala que diz onde fica (tela/menu).
 

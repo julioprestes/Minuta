@@ -30,12 +30,12 @@ public partial class MainWindow : Window
 {
     private enum Estado { Vazio, Escolhido, Processando, Concluido, Erro }
 
-    /// <summary>Rótulo curto e explicação de cada formato, na coluna da esquerda.</summary>
-    private static readonly Dictionary<string, (string Rotulo, string Descricao)> Formatos = new()
+    /// <summary>Nome de cada formato na linha de números do concluído (a descrição fica no cartão, no XAML).</summary>
+    private static readonly Dictionary<string, string> Formatos = new()
     {
-        ["resumo"] = ("Resumo", "O que o vídeo mostra, o que se pede e as dúvidas — para entender sem assistir."),
-        ["analise"] = ("Análise", "Regras de negócio, cards de tarefa e critérios de aceite — para o desenvolvimento."),
-        ["ata"] = ("Ata", "Resumo, decisões, próximos passos e pendências — para reuniões."),
+        ["resumo"] = "Resumo",
+        ["analise"] = "Análise",
+        ["ata"] = "Ata de reunião",
     };
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
@@ -47,8 +47,8 @@ public partial class MainWindow : Window
     private readonly Preferencias preferencias = Preferencias.Carregar();
 
     private Estado estado;
-    private PerfilDocumento perfil = PerfisDocumento.Resumo;
-    private string formatoId = "resumo";
+    private PerfilDocumento perfil = PerfisDocumento.Analise;
+    private string formatoId = "analise";
     private FileInfo? video;
     private InfoMidia? infoVideo;
     /// <summary>Onde gravar o documento (e a pasta de trabalho, se o .env não indicar outra). Começa na pasta do vídeo.</summary>
@@ -76,14 +76,18 @@ public partial class MainWindow : Window
 
         // Últimas escolhas (formato, telas, janela); a pasta de "Salvar em" entra ao escolher o vídeo.
         preferencias.AplicarJanela(this);
-        (preferencias.Formato switch { "analise" => rbAnalise, "ata" => rbAta, _ => rbResumo }).IsChecked = true;
+        (preferencias.Formato switch { "resumo" => rbResumo, "ata" => rbAta, _ => rbAnalise }).IsChecked = true;
         chkSemTelas.IsChecked = preferencias.SemTelas;
         MostrarEstado(Estado.Vazio);
 
         // Vídeo arrastado sobre o ícone do programa (ou "Abrir com"): já começa com ele escolhido.
         var argumentos = Environment.GetCommandLineArgs();
-        if (argumentos.Length == 2 && File.Exists(argumentos[1]))
-            Loaded += (_, _) => _ = CarregarVideoAsync(argumentos[1]);
+        Loaded += (_, _) =>
+        {
+            ConferirPrimeiraVez();
+            if (argumentos.Length == 2 && File.Exists(argumentos[1]))
+                _ = CarregarVideoAsync(argumentos[1]);
+        };
     }
 
     // ───────────────────────── Estados ─────────────────────────
@@ -499,7 +503,7 @@ public partial class MainWindow : Window
 
         var texto = File.ReadAllText(caminhoDocumento);
         var numeros = NumerosDocumento.Calcular(ultimoResultado.Analise, perfil, texto);
-        var partes = new List<string> { Formatos[perfil.Id].Rotulo, numeros.Linha() };
+        var partes = new List<string> { Formatos[perfil.Id], numeros.Linha() };
         if (tempoDaGeracao is { } t)
             partes.Add(NumerosDocumento.DuracaoCurta(t));
         txtLinhaNumeros.Text = string.Join(" · ", partes);
@@ -558,7 +562,6 @@ public partial class MainWindow : Window
             return;
         perfil = PerfisDocumento.Obter(id);
         formatoId = id;
-        txtDescricaoFormato.Text = Formatos[id].Descricao;
         if (estado == Estado.Escolhido)
             MostrarDestino(); // o nome do documento muda com o formato
 
@@ -731,19 +734,38 @@ public partial class MainWindow : Window
     /// <summary>Nesta etapa, o .env (o mesmo do console), procurado da pasta do programa para cima.</summary>
     private static ConfiguracaoMinuta CarregarConfiguracao() => ConfiguracaoMinuta.Carregar(AppContext.BaseDirectory);
 
-    private void Configuracoes_Click(object sender, RoutedEventArgs e)
+    private void Configuracoes_Click(object sender, RoutedEventArgs e) => AbrirConfiguracoes();
+
+    /// <returns>Se as configurações foram salvas.</returns>
+    private bool AbrirConfiguracoes(string? introducao = null)
     {
-        var config = CarregarConfiguracao();
-        if (config.ArquivoEnvUsado is { } env)
+        if (estado == Estado.Processando)
+            return false;
+        var janela = new JanelaConfiguracoes(introducao) { Owner = this };
+        janela.ShowDialog();
+        if (!janela.Salvou)
+            return false;
+
+        // A configuração é relida a cada geração; aqui só se atualiza o que já está na tela.
+        if (estado == Estado.Escolhido && video is not null)
         {
-            AbrirComOWindows("notepad.exe", argumentos: $"\"{env}\"");
-            return;
+            try { baseTrabalhoConfig = CarregarConfiguracao().PastaTrabalho; }
+            catch (MinutaException) { }
+            MostrarVideoEscolhido();
         }
-        MessageBox.Show(this,
-            "Nenhum arquivo .env foi encontrado a partir de:\n" + AppContext.BaseDirectory
-            + "\n\nCopie o .env.example para .env (nessa pasta ou numa pasta acima) e preencha as chaves."
-            + "\nA tela de configurações chega na próxima etapa.",
-            "Configurações", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
+    }
+
+    /// <summary>Na primeira vez (sem chaves ou sem modelo), abre as configurações antes de tudo.</summary>
+    private void ConferirPrimeiraVez()
+    {
+        ConfiguracaoMinuta config;
+        try { config = CarregarConfiguracao(); }
+        catch (MinutaException) { return; }
+        if (config.Pendencias().Count == 0)
+            return;
+        AbrirConfiguracoes("Para começar, preencha as duas chaves e o modelo da análise. "
+            + "Use \"Testar\" para conferir antes de salvar; nada é gasto no teste.");
     }
 
     // ───────────────────────── Teclado, arrastar e janela ─────────────────────────

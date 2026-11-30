@@ -1,0 +1,238 @@
+<Window x:Class="Minuta.Desktop.JanelaConfiguracoes"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="clr-namespace:Minuta.Core.Configuracao;assembly=Minuta.Core"
+        Title="Configurações do Minuta" Width="640" Height="740" MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Recursos/minuta.ico"
+        Background="{StaticResource Fundo}" Foreground="{StaticResource Texto}"
+        FontFamily="{StaticResource FonteTexto}" FontSize="13.5"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+
+    <Window.Resources>
+        <!-- Campo de senha com o mesmo visual da caixa de texto. -->
+        <Style x:Key="CaixaSenha" TargetType="PasswordBox">
+            <Setter Property="Background" Value="{StaticResource Fundo}" />
+            <Setter Property="Foreground" Value="{StaticResource Texto}" />
+            <Setter Property="Padding" Value="8,7" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{StaticResource BordaForte}"
+                                BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Rotulo2" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,12,0,5" />
+        </Style>
+        <Style x:Key="Nota" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{StaticResource TextoSecundario}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="2,4,0,0" />
+        </Style>
+        <Style x:Key="Secao" TargetType="TextBlock" BasedOn="{StaticResource Rotulo}">
+            <Setter Property="Margin" Value="0,22,0,0" />
+        </Style>
+
+        <!-- Botão do olho ao lado da chave: mostra o que está digitado. -->
+        <Style x:Key="Olho" TargetType="ToggleButton">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocoArredondado}" />
+            <Setter Property="ToolTip" Value="Mostrar a chave" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="b" Background="Transparent" BorderBrush="{StaticResource BordaForte}" BorderThickness="1"
+                                CornerRadius="8">
+                            <TextBlock x:Name="i" Style="{StaticResource Icone}" Text="&#xE7B3;" FontSize="14" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="i" Property="Text" Value="&#xED1A;" />
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource DestaqueSuave}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate DataType="{x:Type core:ItemVerificado}">
+            <Grid Margin="0,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="22" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="ico" Style="{StaticResource Icone}" Text="&#xE73E;" FontSize="12" Foreground="{StaticResource Sucesso}"
+                           VerticalAlignment="Top" Margin="0,3,0,0" />
+                <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12.5">
+                    <Run Text="{Binding Nome, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Mensagem, Mode=OneWay}" />
+                </TextBlock>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Ok}" Value="False">
+                    <Setter TargetName="ico" Property="Text" Value="&#xE711;" />
+                    <Setter TargetName="ico" Property="Foreground" Value="{StaticResource Erro}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,22,28,24">
+                <TextBlock Text="Configurações" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock x:Name="txtIntroducao" Style="{StaticResource Nota}" FontSize="13" Margin="0,6,0,0"
+                           Text="As chaves ficam só neste computador, no arquivo .env indicado no rodapé." />
+                <Border x:Name="caixaAvisoAmbiente" Background="{StaticResource AvisoSuave}" CornerRadius="8" Padding="12,8"
+                        Margin="0,12,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="txtAvisoAmbiente" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource Aviso}" />
+                </Border>
+
+                <!-- Groq -->
+                <TextBlock Style="{StaticResource Secao}" Text="TRANSCRIÇÃO DA FALA · GROQ" />
+                <Grid>
+                    <TextBlock Style="{StaticResource Rotulo2}" Text="Chave da API" />
+                    <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,3"
+                            Click="AbrirLink_Click" Tag="https://console.groq.com/keys">
+                        <TextBlock Text="Criar chave ↗" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                    </Button>
+                </Grid>
+                <DockPanel>
+                    <ToggleButton x:Name="tglGroq" DockPanel.Dock="Right" Style="{StaticResource Olho}"
+                                  Checked="Olho_Mudou" Unchecked="Olho_Mudou" AutomationProperties.Name="Mostrar a chave do Groq" />
+                    <Grid>
+                        <PasswordBox x:Name="pwdGroq" Style="{StaticResource CaixaSenha}" AutomationProperties.Name="Chave do Groq" />
+                        <TextBox x:Name="txtGroq" Style="{StaticResource Caixa}" Visibility="Collapsed" FontFamily="{StaticResource FonteMono}" />
+                    </Grid>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Rotulo2}" Text="Modelo do Whisper" />
+                <TextBox x:Name="txtModeloTranscricao" Style="{StaticResource Caixa}" AutomationProperties.Name="Modelo do Whisper" />
+                <TextBlock Style="{StaticResource Nota}" Text="whisper-large-v3 (mais preciso) ou whisper-large-v3-turbo (mais rápido)." />
+
+                <!-- OpenRouter -->
+                <TextBlock Style="{StaticResource Secao}" Text="ANÁLISE E TELAS · OPENROUTER" />
+                <Grid>
+                    <TextBlock Style="{StaticResource Rotulo2}" Text="Chave da API" />
+                    <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,3"
+                            Click="AbrirLink_Click" Tag="https://openrouter.ai/settings/keys">
+                        <TextBlock Text="Criar chave ↗" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                    </Button>
+                </Grid>
+                <DockPanel>
+                    <ToggleButton x:Name="tglOpenRouter" DockPanel.Dock="Right" Style="{StaticResource Olho}"
+                                  Checked="Olho_Mudou" Unchecked="Olho_Mudou" AutomationProperties.Name="Mostrar a chave do OpenRouter" />
+                    <Grid>
+                        <PasswordBox x:Name="pwdOpenRouter" Style="{StaticResource CaixaSenha}" AutomationProperties.Name="Chave do OpenRouter" />
+                        <TextBox x:Name="txtOpenRouter" Style="{StaticResource Caixa}" Visibility="Collapsed" FontFamily="{StaticResource FonteMono}" />
+                    </Grid>
+                </DockPanel>
+                <Grid>
+                    <TextBlock Style="{StaticResource Rotulo2}" Text="Modelo da análise" />
+                    <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,3"
+                            Click="AbrirLink_Click" Tag="https://openrouter.ai/models?q=free">
+                        <TextBlock Text="Ver modelos ↗" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                    </Button>
+                </Grid>
+                <TextBox x:Name="txtModeloAnalise" Style="{StaticResource Caixa}" AutomationProperties.Name="Modelo da análise" />
+                <TextBlock Style="{StaticResource Nota}" Text="Precisa aceitar resposta em JSON Schema. Ex.: nvidia/nemotron-3.5-super-vl:free" />
+                <TextBlock Style="{StaticResource Rotulo2}" Text="Modelo da visão (telas)" />
+                <TextBox x:Name="txtModeloVisao" Style="{StaticResource Caixa}" AutomationProperties.Name="Modelo da visão" />
+                <TextBlock Style="{StaticResource Nota}" Text="Precisa aceitar imagem. Vazio = o mesmo da análise." />
+
+                <!-- Geral -->
+                <TextBlock Style="{StaticResource Secao}" Text="GERAL" />
+                <TextBlock Style="{StaticResource Rotulo2}" Text="Idioma falado nos vídeos" />
+                <TextBox x:Name="txtIdioma" Style="{StaticResource Caixa}" Width="90" HorizontalAlignment="Left"
+                         AutomationProperties.Name="Idioma" />
+                <TextBlock Style="{StaticResource Nota}" Text="Código de duas letras: pt, en, es…" />
+
+                <TextBlock Style="{StaticResource Rotulo2}" Text="Pasta de trabalho" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Escolher…" Padding="14,6"
+                            Margin="8,0,0,0" Click="EscolherPastaTrabalho_Click" />
+                    <TextBox x:Name="txtPastaTrabalho" Style="{StaticResource Caixa}" AutomationProperties.Name="Pasta de trabalho" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Nota}"
+                           Text="Onde ficam transcrição, telas e caches de cada vídeo. Vazio = ao lado do documento. Aceita %TEMP%\minuta." />
+
+                <TextBlock Style="{StaticResource Rotulo2}" Text="Pasta do FFmpeg" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoSecundario}" Content="Escolher…" Padding="14,6"
+                            Margin="8,0,0,0" Click="EscolherFfmpeg_Click" />
+                    <TextBox x:Name="txtFfmpeg" Style="{StaticResource Caixa}" AutomationProperties.Name="Pasta do FFmpeg" />
+                </DockPanel>
+                <TextBlock Style="{StaticResource Nota}" Text="Vazio = procurar sozinho (PATH, winget e a pasta do Minuta)." />
+
+                <!-- Glossário -->
+                <TextBlock Style="{StaticResource Secao}" Text="GLOSSÁRIO (OPCIONAL)" />
+                <TextBlock Style="{StaticResource Nota}" Margin="2,6,0,6"
+                           Text="Siglas e nomes que o Whisper costuma errar, um por linha. Mudar o glossário faz a transcrição ser refeita na próxima vez (gasta API)." />
+                <TextBox x:Name="txtGlossario" Style="{StaticResource Caixa}" Height="110" AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalContentAlignment="Top" TextChanged="Glossario_TextChanged" AutomationProperties.Name="Glossário" />
+                <TextBlock x:Name="txtGlossarioInfo" Style="{StaticResource Nota}" />
+
+                <!-- Resultado do "Testar" -->
+                <Border x:Name="caixaResultados" Background="{StaticResource FundoLateral}" CornerRadius="10" Padding="14,10"
+                        Margin="0,22,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="txtResultadosTitulo" Style="{StaticResource Rotulo}" Text="TESTE" Margin="0,0,0,6" />
+                        <ItemsControl x:Name="listaResultados" Focusable="False" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Rodapé -->
+        <Border Grid.Row="1" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0" Background="{StaticResource FundoLateral}"
+                Padding="28,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="txtArquivoEnv" FontSize="11.5" Foreground="{StaticResource TextoSecundario}"
+                               TextTrimming="CharacterEllipsis" />
+                    <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Left" Padding="0,2" Click="AbrirEnv_Click"
+                            ToolTip="Para quem prefere editar o arquivo direto">
+                        <TextBlock Text="Abrir o .env no Bloco de Notas" FontSize="11.5" Foreground="{StaticResource DestaqueTexto}" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="btnTestar" Style="{StaticResource BotaoSecundario}" Click="Testar_Click" Margin="0,0,8,0"
+                            ToolTip="Confere chaves, modelos e FFmpeg sem gastar crédito">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icone}" Text="&#xE9D5;" FontSize="13" Margin="0,0,8,0" />
+                            <TextBlock x:Name="txtTestar" Text="Testar" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BotaoSecundario}" Content="Cancelar" IsCancel="True" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource BotaoPrimario}" Content="Salvar" Click="Salvar_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

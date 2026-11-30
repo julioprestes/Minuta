@@ -11,7 +11,7 @@ namespace Minuta.Desktop;
 /// </summary>
 public sealed class Preferencias
 {
-    public string Formato { get; set; } = "resumo";
+    public string Formato { get; set; } = "analise";
     public bool SemTelas { get; set; }
 
     /// <summary>Pasta escolhida em "Salvar em"; null = a pasta de cada vídeo.</summary>

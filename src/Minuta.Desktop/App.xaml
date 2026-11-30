@@ -154,30 +154,46 @@
             </Setter>
         </Style>
 
-        <!-- Formato do documento: "pílulas" (azul quando escolhido). -->
+        <!--
+            Formato do documento: um cartão por opção, com o nome e uma linha do que ele traz.
+            A borda deixa claro que é clicável mesmo sem passar o mouse; o escolhido fica azul.
+            Content = nome; Tag = id do perfil; DataContext = a linha de descrição (string).
+        -->
         <Style x:Key="Pilula" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource Texto}" />
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="14.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Margin" Value="0,3" />
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocoArredondado}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="b" Background="Transparent" CornerRadius="21" Height="42" Padding="14,0">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock x:Name="seta" Text="▸" FontSize="11" Width="18" VerticalAlignment="Center" Visibility="Hidden" />
-                                <ContentPresenter VerticalAlignment="Center" />
-                            </StackPanel>
+                        <Border x:Name="b" Background="{StaticResource Fundo}" BorderBrush="{StaticResource Borda}" BorderThickness="1"
+                                CornerRadius="12" Padding="14,9" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <ContentPresenter />
+                                    <TextBlock Text="{Binding DataContext, RelativeSource={RelativeSource TemplatedParent}}"
+                                               FontSize="12" FontWeight="Normal" Opacity="0.75" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <TextBlock x:Name="marca" Grid.Column="1" Style="{StaticResource Icone}" Text="&#xE73E;" FontSize="12"
+                                           Margin="8,0,0,0" Visibility="Hidden" />
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Background" Value="{StaticResource Hover}" />
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource DestaqueBorda}" />
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource DestaqueSuave}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="b" Property="Background" Value="{StaticResource Destaque}" />
-                                <Setter TargetName="seta" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                                <Setter TargetName="marca" Property="Visibility" Value="Visible" />
                                 <Setter Property="Foreground" Value="White" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -230,7 +246,8 @@
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalScrollBarVisibility="Auto" />
+                            <!-- Sem Margin=Padding: a caixa de texto já aplica o Padding sozinha (senão dobra). -->
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalScrollBarVisibility="Auto" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
