@@ -1,4 +1,4 @@
-<img src="src/Minuta.Desktop/Recursos/icone-256.png" width="96" alt="Logo do Minuta: aspas com um sinal de conferido">
+<img src="src/Minuta.Desktop/Recursos/icone-256.png" width="96" alt="Logo do Minuta: balão de fala com aspas e um selo M">
 
 # Minuta
 

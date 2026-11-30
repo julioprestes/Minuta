@@ -159,7 +159,7 @@ public partial class JanelaConfiguracoes : Window
             itens.Add(TestarFfmpeg());
             listaResultados.ItemsSource = itens;
             txtResultadosTitulo.Text = itens.All(i => i.Ok) ? "TUDO CERTO" : "O QUE PRECISA DE ATENÇÃO";
-            Dispatcher.BeginInvoke(() => caixaResultados.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
+            _ = Dispatcher.BeginInvoke(() => caixaResultados.BringIntoView(), System.Windows.Threading.DispatcherPriority.Loaded);
         }
         finally
         {

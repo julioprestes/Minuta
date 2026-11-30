@@ -16,56 +16,6 @@
     </Window.TaskbarItemInfo>
 
     <Window.Resources>
-        <!-- Logos (512x512, fundo transparente), recortadas na área desenhada. -->
-        <CroppedBitmap x:Key="LogoOk" Source="Recursos/logo.png" SourceRect="96,72,308,362" />
-        <CroppedBitmap x:Key="LogoErro" Source="Recursos/logo-erro.png" SourceRect="96,72,308,362" />
-        <SolidColorBrush x:Key="PontosLogo" Color="#1F4E9C" />
-
-        <!-- Logo "carregando": as aspas e os três pontos, que acendem em sequência. -->
-        <Style x:Key="Ponto" TargetType="Ellipse">
-            <Setter Property="Width" Value="44" />
-            <Setter Property="Height" Value="44" />
-            <Setter Property="Fill" Value="{StaticResource PontosLogo}" />
-            <Setter Property="Opacity" Value="0.25" />
-            <Setter Property="Canvas.Top" Value="278" />
-        </Style>
-        <ControlTemplate x:Key="LogoCarregando" TargetType="ContentControl">
-            <Viewbox>
-                <Canvas Width="308" Height="362" ClipToBounds="True">
-                    <Image Source="Recursos/logo-aspas.png" Width="512" Height="512" Canvas.Left="-96" Canvas.Top="-72" />
-                    <Ellipse x:Name="p1" Style="{StaticResource Ponto}" Canvas.Left="70" />
-                    <Ellipse x:Name="p2" Style="{StaticResource Ponto}" Canvas.Left="137" />
-                    <Ellipse x:Name="p3" Style="{StaticResource Ponto}" Canvas.Left="204" />
-                    <Canvas.Triggers>
-                        <EventTrigger RoutedEvent="Loaded">
-                            <BeginStoryboard>
-                                <Storyboard RepeatBehavior="Forever">
-                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="p1" Storyboard.TargetProperty="Opacity">
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0.25" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.3" Value="1" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.6" Value="0.25" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0.25" />
-                                    </DoubleAnimationUsingKeyFrames>
-                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="p2" Storyboard.TargetProperty="Opacity">
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.2" Value="0.25" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.5" Value="1" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.8" Value="0.25" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0.25" />
-                                    </DoubleAnimationUsingKeyFrames>
-                                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="p3" Storyboard.TargetProperty="Opacity">
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.4" Value="0.25" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:0.7" Value="1" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:1.0" Value="0.25" />
-                                        <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="0.25" />
-                                    </DoubleAnimationUsingKeyFrames>
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                    </Canvas.Triggers>
-                </Canvas>
-            </Viewbox>
-        </ControlTemplate>
-
         <!-- Linha da lista de etapas (painel "processando"). -->
         <DataTemplate DataType="{x:Type local:EtapaTela}">
             <Border x:Name="b" CornerRadius="10" Padding="12,8" Margin="0,2" BorderThickness="1" BorderBrush="Transparent">
@@ -169,7 +119,7 @@
         <Border BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1">
             <Grid Margin="18,0,12,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Image Source="{StaticResource LogoOk}" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <ContentControl Template="{StaticResource LogoMarca}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
                     <TextBlock Text="Minuta" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -416,7 +366,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <ContentControl Template="{StaticResource LogoCarregando}" Width="56" Height="56" Focusable="False" />
+                        <ContentControl Template="{StaticResource LogoProcessando}" Width="56" Height="56" Focusable="False" IsTabStop="False" />
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="txtTituloEtapa" FontSize="24" FontWeight="SemiBold" Text="Preparando…" />
                             <TextBlock x:Name="txtSubtituloEtapa" FontSize="13" Foreground="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
@@ -454,7 +404,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Image Source="{StaticResource LogoOk}" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <ContentControl Template="{StaticResource LogoConcluido}" Width="56" Height="56" Focusable="False" IsTabStop="False" />
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Documento pronto." FontSize="24" FontWeight="SemiBold" />
                             <TextBlock x:Name="txtLinhaNumeros" FontSize="13" Foreground="{StaticResource TextoSecundario}" Margin="0,2,0,0"
@@ -576,8 +526,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Image Source="{StaticResource LogoErro}" Width="52" Height="52" VerticalAlignment="Top"
-                               RenderOptions.BitmapScalingMode="HighQuality" />
+                        <ContentControl Template="{StaticResource LogoErro}" Width="52" Height="52" VerticalAlignment="Top"
+                                        Focusable="False" IsTabStop="False" />
                         <TextBlock x:Name="txtErroTitulo" Grid.Column="1" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Erro}"
                                    TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>

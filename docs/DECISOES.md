@@ -309,7 +309,7 @@ Mudanças:
 ## 2026-11-26 — Ícone, escolhas lembradas, FFmpeg e `.exe` (Fase 4, etapa 3)
 
 - **Ordem:** o desenvolvedor liberou a etapa 3 antes da 2 (configurações). Enquanto a 2 não vem, o `.exe` publicado lê o `.env` da pasta dele.
-- **Logos:** desenhadas pelo desenvolvedor, em três versões: aspas com ✓ (principal), com ✕ (erro) e com três pontos (carregando). No app, as do ✓ e do ✕ entram recortadas (`CroppedBitmap`); a de carregando entra sem os pontos, que são desenhados no XAML para acender em sequência.
+- **Logos** (trocadas em 2026-11-30, ver "Logo nova em vetor")**:** desenhadas pelo desenvolvedor, em três versões: aspas com ✓ (principal), com ✕ (erro) e com três pontos (carregando). No app, as do ✓ e do ✕ entram recortadas (`CroppedBitmap`); a de carregando entra sem os pontos, que são desenhados no XAML para acender em sequência.
 - **Ícone:** a logo com ✓ sobre um quadrado branco arredondado com borda cinza clara, para aparecer em barra de tarefas clara ou escura. Gerado uma vez (System.Drawing) com entradas PNG de 16 a 256 px; nos tamanhos pequenos a logo ocupa mais do quadrado para o ✓ continuar visível.
 - **Nome do executável:** continua `Minuta.Desktop.exe`, porque o console já se chama `minuta` e dois assemblies com o mesmo nome confundem.
 - **Escolhas lembradas** em `%APPDATA%\Minuta\preferencias.json`, gravado ao fechar. Ficam formato, "Não enviar as telas", pasta de "Salvar em" e posição da janela (reposta só se a barra de título couber na tela). Contexto e opções de refazer não: são de um vídeo só, e refazer gasta API. Arquivo ausente ou corrompido vale como padrão, sem erro.
@@ -329,6 +329,13 @@ Mudanças:
   - "Ata" virou "Ata de reunião".
   - O placeholder do contexto ficou curto ("Ex.: texto do chamado") e some ao clicar; a explicação foi para uma linha embaixo da caixa.
   - As caixas de texto aplicavam o `Padding` duas vezes (no estilo e no próprio controle): o texto ficava mais para dentro que o placeholder.
+
+## 2026-11-30 — Logo nova em vetor
+
+- **Desenho:** balão com aspas e um selo no canto, feito com IA a partir do conceito anterior (aspas com ✓, ✕ e "…"). O selo diz o estado: M (marca, no cabeçalho e no ícone), "…" (processando), ✓ verde (concluído), ✕ vermelho (erro). Ficou a versão cheia, que continua legível em tamanho pequeno; a de contorno vira traço fino.
+- **Vetor no app, não imagem:** os SVGs têm um traçado só cada um, então as formas foram copiadas para `Geometry` no `App.xaml` (com furos por EvenOdd) e desenhadas com `Path`. Fica nítido em qualquer tamanho e as cores ficam junto das outras do tema. Os PNGs recortados (`CroppedBitmap`) saíram.
+- **Processando:** os pontos são furos no selo; um círculo da cor do selo cobre cada furo e some por um instante, um depois do outro, como no `selo-processando.svg`.
+- **Ícone:** `Recursos/gerar-icone.ps1` lê os SVGs de `Recursos/svg/` e gera `minuta.ico` (16 a 256 px) e `icone-256.png` com o WPF, sem pacote. De 16 a 24 px vai só o balão: o selo M viraria um borrão. Os SVGs foram guardados sem o bloco de metadados que veio embutido.
 
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 

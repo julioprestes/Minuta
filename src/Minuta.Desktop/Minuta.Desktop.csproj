@@ -17,10 +17,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- A logo da janela é desenhada no App.xaml; o ícone sai de Recursos\gerar-icone.ps1. -->
     <Resource Include="Recursos\minuta.ico" />
-    <Resource Include="Recursos\logo.png" />
-    <Resource Include="Recursos\logo-erro.png" />
-    <Resource Include="Recursos\logo-aspas.png" />
     <None Remove="Recursos\icone-256.png" />
   </ItemGroup>
 

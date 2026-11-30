@@ -102,7 +102,7 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - "Salvar em" no cartão do vídeo: escolhe a pasta do documento e da pasta de trabalho antes de gerar (padrão: a do vídeo) e avisa quando a escolha faz refazer o que já estava guardado.
   - Testado com os vídeos fictícios: gerar, cancelar no meio, trocar o formato sem API, erro de arquivo inválido.
 - ✅ Etapa 3, pronta para usar fora do SDK (liberada antes da Etapa 2):
-  - Logos do desenvolvedor em `Recursos/`: ✓ no cabeçalho e no concluído, ✕ no erro, aspas com três pontos animados no processamento. `minuta.ico` (logo com ✓ sobre quadrado branco arredondado, 16 a 256 px) é o ícone do `.exe` e da janela.
+  - Logo em vetor (trocada depois): balão com aspas e um selo no canto, desenhado no `App.xaml` a partir de `Recursos/svg/`. Selo M no cabeçalho, "…" animado no processamento, ✓ verde no concluído, ✕ vermelho no erro. `minuta.ico` (logo sobre quadrado branco arredondado; só o balão até 24 px) é o ícone do `.exe` e da janela, gerado por `Recursos/gerar-icone.ps1`.
   - `Preferencias`: formato, "Não enviar as telas", pasta de "Salvar em" e posição da janela em `%APPDATA%\Minuta\preferencias.json`, salvos ao fechar. A pasta escolhida vale para os próximos vídeos; o botão "Pasta do vídeo" volta ao padrão.
   - FFmpeg: `LocalizadorFfmpeg` procura também na pasta do programa (e em `ffmpeg\`, `ffmpeg\bin\`), no PATH do usuário e do sistema lidos na hora e nas pastas do winget. Instalar com o app aberto e "Tentar de novo" funciona. Sem FFmpeg, o erro (`FfmpegNaoEncontradoException`) traz o botão "Copiar comando de instalação".
   - `.exe` único e autocontido (~62 MB) com `dotnet publish` (comando no README), em `publicar/` (ignorada pelo git).
