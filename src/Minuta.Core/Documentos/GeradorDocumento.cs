@@ -24,6 +24,12 @@ public sealed record ExtrasDocumento
 
     /// <summary>Contexto informado por quem enviou o vídeo.</summary>
     public string? Contexto { get; init; }
+
+    /// <summary>A entrada foi uma transcrição pronta (reunião), não um vídeo: os textos dizem "na transcrição".</summary>
+    public bool DaTranscricao { get; init; }
+
+    /// <summary>Onde as citações foram conferidas: "no vídeo" ou "na transcrição".</summary>
+    internal string Onde => DaTranscricao ? "na transcrição" : "no vídeo";
 }
 
 /// <summary>
@@ -50,7 +56,7 @@ public static class GeradorDocumento
 
         var citacoes = analise.TodasAsCitacoes.ToList();
         var duracao = transcricao.Duracao is { } d ? $" ({Transcricao.FormatarTempo(d)})" : "";
-        md.AppendLine($"- **Vídeo:** {nomeVideo}{duracao}");
+        md.AppendLine($"- **{(extras.DaTranscricao ? "Transcrição" : "Vídeo")}:** {nomeVideo}{duracao}");
         md.AppendLine($"- **Gerado em:** {geradoEm.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture)}, pelo Minuta");
         var modelos = $"transcrição {transcricao.Modelo}";
         if (extras.Visao is { } v)
@@ -65,9 +71,9 @@ public static class GeradorDocumento
                 + (onde.Count == 0 ? "" : $" ({string.Join("; ", onde)})"));
         }
         if (!string.IsNullOrWhiteSpace(extras.Contexto))
-            md.AppendLine($"- **Contexto informado (não vem do vídeo):** {Limpar(extras.Contexto)}");
+            md.AppendLine($"- **Contexto informado (não vem {(extras.DaTranscricao ? "da transcrição" : "do vídeo")}):** {Limpar(extras.Contexto)}");
         if (citacoes.Count > 0)
-            md.AppendLine($"- **Citações conferidas no vídeo:** {citacoes.Count(c => c.Conferida)} de {citacoes.Count}");
+            md.AppendLine($"- **Citações conferidas {extras.Onde}:** {citacoes.Count(c => c.Conferida)} de {citacoes.Count}");
 
         foreach (var secao in perfil.Secoes)
             EscreverSecao(md, secao, analise, extras);
@@ -75,8 +81,10 @@ public static class GeradorDocumento
         md.AppendLine();
         md.AppendLine("---");
         md.AppendLine();
-        md.AppendLine("Os tempos `[mm:ss]` indicam onde o trecho aparece no vídeo; *(tela)* marca o que foi lido na tela"
-            + " por um modelo de visão, e não dito. ⚠ marca citação não encontrada no vídeo: confira antes de usar.");
+        md.AppendLine(extras.DaTranscricao
+            ? "Os tempos `[mm:ss]` são os da transcrição importada. ⚠ marca citação não encontrada na transcrição: confira antes de usar."
+            : "Os tempos `[mm:ss]` indicam onde o trecho aparece no vídeo; *(tela)* marca o que foi lido na tela"
+              + " por um modelo de visão, e não dito. ⚠ marca citação não encontrada no vídeo: confira antes de usar.");
         if (extras.ArquivoTranscricao is not null)
         {
             md.AppendLine();
@@ -98,7 +106,9 @@ public static class GeradorDocumento
             case TipoSecao.Resumo:
                 if (string.IsNullOrWhiteSpace(a.Resumo))
                     return;
-                Titulo(md, secao.Titulo);
+                // "O que o vídeo mostra" (perfil Resumo) não serve para uma reunião sem tela.
+                Titulo(md, extras.DaTranscricao && secao.Titulo.Contains("vídeo", StringComparison.Ordinal)
+                    ? "Do que se trata" : secao.Titulo);
                 md.AppendLine(a.Resumo.Trim()); // o resumo pode ter parágrafos
                 return;
 
@@ -107,7 +117,7 @@ public static class GeradorDocumento
                 return;
 
             case TipoSecao.Pedidos:
-                EscreverLista(md, secao, Pedidos(a), citacaoObrigatoria: true);
+                EscreverLista(md, secao, Pedidos(a), citacaoObrigatoria: true, extras.Onde);
                 return;
 
             default:
@@ -121,7 +131,7 @@ public static class GeradorDocumento
                     TipoSecao.ProximosPassos => (a.ProximosPassos, true),
                     _ => throw new ArgumentOutOfRangeException(nameof(secao), secao.Tipo, null),
                 };
-                EscreverLista(md, secao, itens, citacaoObrigatoria);
+                EscreverLista(md, secao, itens, citacaoObrigatoria, extras.Onde);
                 return;
         }
     }
@@ -142,7 +152,8 @@ public static class GeradorDocumento
         return a.Cards.Select(c => new ItemCitado(c.Titulo, c.Citacoes)).Concat(regrasSemCard).ToList();
     }
 
-    private static void EscreverLista(StringBuilder md, SecaoPerfil secao, IReadOnlyList<ItemCitado> itens, bool citacaoObrigatoria)
+    private static void EscreverLista(
+        StringBuilder md, SecaoPerfil secao, IReadOnlyList<ItemCitado> itens, bool citacaoObrigatoria, string onde)
     {
         if (itens.Count == 0)
             return;
@@ -156,7 +167,7 @@ public static class GeradorDocumento
                 EstiloLista.Tarefas => "- [ ]",
                 _ => "-",
             };
-            md.AppendLine($"{marcador} {Limpar(itens[i].Texto)}{Tempos(itens[i].Citacoes, citacaoObrigatoria)}");
+            md.AppendLine($"{marcador} {Limpar(itens[i].Texto)}{Tempos(itens[i].Citacoes, citacaoObrigatoria, onde)}");
         }
     }
 
@@ -190,11 +201,11 @@ public static class GeradorDocumento
             md.AppendLine();
             if (card.Citacoes.Count == 0)
             {
-                md.AppendLine("**Origem no vídeo:** ⚠ sem citação");
+                md.AppendLine($"**Origem {extras.Onde}:** ⚠ sem citação");
                 continue;
             }
 
-            md.AppendLine("**Origem no vídeo**");
+            md.AppendLine($"**Origem {extras.Onde}**");
             md.AppendLine();
             foreach (var c in card.Citacoes)
             {
@@ -217,10 +228,10 @@ public static class GeradorDocumento
     }
 
     /// <summary>" [00:12, 01:05 (tela)]" depois do item; ⚠ se alguma citação não foi conferida.</summary>
-    private static string Tempos(IReadOnlyList<Citacao> citacoes, bool citacaoObrigatoria)
+    private static string Tempos(IReadOnlyList<Citacao> citacoes, bool citacaoObrigatoria, string onde)
     {
         if (citacoes.Count == 0)
-            return citacaoObrigatoria ? " ⚠ sem citação" : " *(não dito no vídeo)*";
+            return citacaoObrigatoria ? " ⚠ sem citação" : $" *(não dito {onde})*";
         var tempos = string.Join(", ", citacoes.Select(c => Tempo(c).Trim('[', ']') + (c.DaTela ? " (tela)" : "")).Distinct());
         return $" [{tempos}]" + (citacoes.Any(c => !c.Conferida) ? " ⚠" : "");
     }

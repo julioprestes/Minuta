@@ -24,6 +24,7 @@ public sealed record OpcoesProcessamento(
 /// <param name="Visao">Descrição das telas; null quando não há frames.</param>
 /// <param name="CaminhoTelas">Lista das telas (<c>.telas.md</c>); null quando não há telas descritas.</param>
 /// <param name="PastaTrabalho">Pasta com a transcrição, as telas, os frames e os caches deste vídeo.</param>
+/// <param name="TranscricaoImportada">A entrada foi uma transcrição pronta (.vtt, .srt, .txt), não um vídeo.</param>
 public sealed record ResultadoProcessamento(
     Transcricao Transcricao,
     string CaminhoTranscricaoTexto,
@@ -36,7 +37,8 @@ public sealed record ResultadoProcessamento(
     DescricaoVisual? Visao,
     string? CaminhoVisao,
     string? CaminhoTelas,
-    string PastaTrabalho);
+    string PastaTrabalho,
+    bool TranscricaoImportada = false);
 
 /// <summary>
 /// Pipeline do Minuta, usado pelo console e, depois, pela interface.
@@ -80,47 +82,33 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
                 $"{ConfiguracaoMinuta.VarOpenRouterApiKey} e {ConfiguracaoMinuta.VarModeloAnalise} são necessários para a análise.",
                 "Preencha no .env e confira com \"minuta --checar\".");
 
-        var ffmpeg = LocalizadorFfmpeg.Localizar(config.FfmpegPath);
-        var info = await new ExtratorAudio(ffmpeg).InspecionarAsync(video.FullName, cancelamento);
-        if (!info.TemAudio && (!info.TemVideo || opcoes.SemVisao))
-            throw new MinutaException(
-                $"O arquivo não tem áudio{(info.TemVideo ? "" : " nem imagem")}: {video.Name}",
-                info.TemVideo ? "Sem áudio, o Minuta depende das telas: rode sem --sem-visao." : null);
-
-        // Trilha visual: frames da tela (local) e a descrição de cada um (modelo de visão).
+        var caminhoVisao = Path.Combine(trabalho, nome + ArquivoVisao.Sufixo);
         FramesExtraidos? frames = null;
-        if (opcoes.SemVisao || !info.TemVideo)
+        DescricaoVisual? visao = null;
+        Transcricao transcricao;
+        var transcricaoReaproveitada = false;
+        var importada = LeitorTranscricao.Aceita(video);
+
+        if (importada)
         {
-            var motivo = opcoes.SemVisao ? "telas não enviadas" : "o arquivo não tem imagem";
-            Etapa(EtapaMinuta.EscolherTelas, SituacaoEtapa.Pulada, motivo);
-            Etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Pulada, motivo);
+            // Transcrição pronta (reunião): sem áudio, sem telas e sem Whisper. Ler o arquivo é rápido e não chama API,
+            // então é lido de novo a cada vez; a análise continua sendo reaproveitada pela assinatura das falas.
+            Etapa(EtapaMinuta.LerTranscricao, SituacaoEtapa.Iniciada);
+            var lida = LeitorTranscricao.Ler(video, config.Idioma);
+            transcricao = lida.Transcricao;
+            ArquivoTranscricao.Salvar(transcricao, caminhoJson, caminhoTexto);
+            var detalhe = Contar(transcricao.Segmentos.Count, "fala", "falas")
+                + (lida.Falantes.Count > 0 ? " · " + Contar(lida.Falantes.Count, "pessoa", "pessoas") : "");
+            progresso?.Report($"Transcrição importada: {detalhe}, até {Transcricao.FormatarTempo(transcricao.Duracao!.Value)}.");
+            if (lida.LinhasIgnoradas > 0)
+                progresso?.Report($"Aviso: {Contar(lida.LinhasIgnoradas, "linha", "linhas")} antes da primeira fala com tempo "
+                    + "ficaram de fora (título, data ou lista de participantes?).");
+            Etapa(EtapaMinuta.LerTranscricao, SituacaoEtapa.Concluida, detalhe);
         }
         else
         {
-            Etapa(EtapaMinuta.EscolherTelas, SituacaoEtapa.Iniciada);
-            frames = await ObterFramesAsync(video, ffmpeg, trabalho, opcoes, progresso, cancelamento);
-            Etapa(EtapaMinuta.EscolherTelas, frames.Reaproveitados ? SituacaoEtapa.Reaproveitada : SituacaoEtapa.Concluida,
-                Contar(frames.Frames.Count, "quadro", "quadros"));
-        }
-
-        var caminhoVisao = Path.Combine(trabalho, nome + ArquivoVisao.Sufixo);
-        DescricaoVisual? visao = null;
-        if (frames is { Frames.Count: > 0 })
-            visao = await ObterVisaoAsync(video, frames, caminhoVisao, opcoes, progresso, Etapa, cancelamento);
-        else if (frames is not null)
-            Etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Pulada, "nenhuma tela escolhida");
-
-        // Trilha de áudio.
-        var (transcricao, transcricaoReaproveitada) = await ObterTranscricaoAsync(
-            video, ffmpeg, info, trabalho, caminhoJson, caminhoTexto, opcoes, progresso, Etapa, cancelamento);
-        if (transcricao.Vazia)
-        {
-            if (visao is null || visao.Telas.All(t => t.Vazia))
-                throw new MinutaException(
-                    "Nenhuma fala foi reconhecida e não há telas descritas para analisar.",
-                    info.TemAudio ? "Ouça o .audio.ogg para conferir se a narração está audível." : null);
-            if (info.TemAudio)
-                progresso?.Report("Nenhuma fala reconhecida: a análise usa só as telas.");
+            (frames, visao, transcricao, transcricaoReaproveitada) = await ProcessarMidiaAsync(
+                video, trabalho, caminhoJson, caminhoTexto, caminhoVisao, opcoes, progresso, Etapa, cancelamento);
         }
 
         // A análise salva só vale para a mesma entrada (falas, telas e contexto).
@@ -160,10 +148,62 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
 
         var resultado = new ResultadoProcessamento(
             transcricao, caminhoTexto, transcricaoReaproveitada, analise!, caminhoAnalise, analiseReaproveitada, caminhoDocumento,
-            frames, visao, visao is null ? null : caminhoVisao, caminhoTelas, trabalho);
+            frames, visao, visao is null ? null : caminhoVisao, caminhoTelas, trabalho, importada);
         GravarDocumento(resultado, video.Name, perfil, opcoes.Contexto, agora);
         Etapa(EtapaMinuta.MontarDocumento, SituacaoEtapa.Concluida);
         return resultado;
+    }
+
+    /// <summary>Vídeo ou áudio: trilha visual (frames e descrição das telas) e trilha de áudio (extração e Whisper).</summary>
+    private async Task<(FramesExtraidos?, DescricaoVisual?, Transcricao, bool TranscricaoReaproveitada)> ProcessarMidiaAsync(
+        FileInfo video, string trabalho, string caminhoJson, string caminhoTexto, string caminhoVisao, OpcoesProcessamento opcoes,
+        IProgress<string>? progresso, Action<EtapaMinuta, SituacaoEtapa, string?> etapa, CancellationToken cancelamento)
+    {
+        void Etapa(EtapaMinuta e, SituacaoEtapa situacao, string? detalhe = null) => etapa(e, situacao, detalhe);
+
+        var ffmpeg = LocalizadorFfmpeg.Localizar(config.FfmpegPath);
+        var info = await new ExtratorAudio(ffmpeg).InspecionarAsync(video.FullName, cancelamento);
+        if (!info.TemAudio && (!info.TemVideo || opcoes.SemVisao))
+            throw new MinutaException(
+                $"O arquivo não tem áudio{(info.TemVideo ? "" : " nem imagem")}: {video.Name}",
+                info.TemVideo ? "Sem áudio, o Minuta depende das telas: rode sem --sem-visao." : null);
+
+        // Trilha visual: frames da tela (local) e a descrição de cada um (modelo de visão).
+        FramesExtraidos? frames = null;
+        if (opcoes.SemVisao || !info.TemVideo)
+        {
+            var motivo = opcoes.SemVisao ? "telas não enviadas" : "o arquivo não tem imagem";
+            Etapa(EtapaMinuta.EscolherTelas, SituacaoEtapa.Pulada, motivo);
+            Etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Pulada, motivo);
+        }
+        else
+        {
+            Etapa(EtapaMinuta.EscolherTelas, SituacaoEtapa.Iniciada);
+            frames = await ObterFramesAsync(video, ffmpeg, trabalho, opcoes, progresso, cancelamento);
+            Etapa(EtapaMinuta.EscolherTelas, frames.Reaproveitados ? SituacaoEtapa.Reaproveitada : SituacaoEtapa.Concluida,
+                Contar(frames.Frames.Count, "quadro", "quadros"));
+        }
+
+        DescricaoVisual? visao = null;
+        if (frames is { Frames.Count: > 0 })
+            visao = await ObterVisaoAsync(video, frames, caminhoVisao, opcoes, progresso, Etapa, cancelamento);
+        else if (frames is not null)
+            Etapa(EtapaMinuta.LerTelas, SituacaoEtapa.Pulada, "nenhuma tela escolhida");
+
+        // Trilha de áudio.
+        var (transcricao, transcricaoReaproveitada) = await ObterTranscricaoAsync(
+            video, ffmpeg, info, trabalho, caminhoJson, caminhoTexto, opcoes, progresso, Etapa, cancelamento);
+        if (transcricao.Vazia)
+        {
+            if (visao is null || visao.Telas.All(t => t.Vazia))
+                throw new MinutaException(
+                    "Nenhuma fala foi reconhecida e não há telas descritas para analisar.",
+                    info.TemAudio ? "Ouça o .audio.ogg para conferir se a narração está audível." : null);
+            if (info.TemAudio)
+                progresso?.Report("Nenhuma fala reconhecida: a análise usa só as telas.");
+        }
+
+        return (frames, visao, transcricao, transcricaoReaproveitada);
     }
 
     private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -190,6 +230,7 @@ public sealed class ProcessadorMinuta(ConfiguracaoMinuta config, HttpClient http
                 PastaFrames = resultado.Frames is null ? null : Rel(resultado.Frames.Pasta),
                 ArquivoTelas = resultado.CaminhoTelas is null ? null : Rel(resultado.CaminhoTelas),
                 Contexto = contexto,
+                DaTranscricao = resultado.TranscricaoImportada,
             });
         File.WriteAllText(caminho, documento, Utf8);
         return caminho;

@@ -4,27 +4,27 @@
         xmlns:core="clr-namespace:Minuta.Core.Configuracao;assembly=Minuta.Core"
         Title="Configurações do Minuta" Width="640" Height="740" MinWidth="560" MinHeight="520"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Recursos/minuta.ico"
-        Background="{StaticResource Fundo}" Foreground="{StaticResource Texto}"
+        Background="{DynamicResource Fundo}" Foreground="{DynamicResource Texto}"
         FontFamily="{StaticResource FonteTexto}" FontSize="13.5"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
 
     <Window.Resources>
         <!-- Campo de senha com o mesmo visual da caixa de texto. -->
         <Style x:Key="CaixaSenha" TargetType="PasswordBox">
-            <Setter Property="Background" Value="{StaticResource Fundo}" />
-            <Setter Property="Foreground" Value="{StaticResource Texto}" />
+            <Setter Property="Background" Value="{DynamicResource Fundo}" />
+            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
             <Setter Property="Padding" Value="8,7" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
-                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{StaticResource BordaForte}"
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BordaForte}"
                                 BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True">
                             <ScrollViewer x:Name="PART_ContentHost" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Destaque}" />
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Destaque}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -38,7 +38,7 @@
         </Style>
         <Style x:Key="Nota" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5" />
-            <Setter Property="Foreground" Value="{StaticResource TextoSecundario}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextoSecundario}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="Margin" Value="2,4,0,0" />
         </Style>
@@ -56,17 +56,17 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="b" Background="Transparent" BorderBrush="{StaticResource BordaForte}" BorderThickness="1"
+                        <Border x:Name="b" Background="Transparent" BorderBrush="{DynamicResource BordaForte}" BorderThickness="1"
                                 CornerRadius="8">
                             <TextBlock x:Name="i" Style="{StaticResource Icone}" Text="&#xE7B3;" FontSize="14" HorizontalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="b" Property="Background" Value="{StaticResource Hover}" />
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource Hover}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="i" Property="Text" Value="&#xED1A;" />
-                                <Setter TargetName="b" Property="Background" Value="{StaticResource DestaqueSuave}" />
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource DestaqueSuave}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -80,7 +80,7 @@
                     <ColumnDefinition Width="22" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="ico" Style="{StaticResource Icone}" Text="&#xE73E;" FontSize="12" Foreground="{StaticResource Sucesso}"
+                <TextBlock x:Name="ico" Style="{StaticResource Icone}" Text="&#xE73E;" FontSize="12" Foreground="{DynamicResource Sucesso}"
                            VerticalAlignment="Top" Margin="0,3,0,0" />
                 <TextBlock Grid.Column="1" TextWrapping="Wrap" FontSize="12.5">
                     <Run Text="{Binding Nome, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Mensagem, Mode=OneWay}" />
@@ -89,7 +89,7 @@
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Ok}" Value="False">
                     <Setter TargetName="ico" Property="Text" Value="&#xE711;" />
-                    <Setter TargetName="ico" Property="Foreground" Value="{StaticResource Erro}" />
+                    <Setter TargetName="ico" Property="Foreground" Value="{DynamicResource Erro}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -106,9 +106,9 @@
                 <TextBlock Text="Configurações" FontSize="22" FontWeight="SemiBold" />
                 <TextBlock x:Name="txtIntroducao" Style="{StaticResource Nota}" FontSize="13" Margin="0,6,0,0"
                            Text="As chaves ficam só neste computador, no arquivo .env indicado no rodapé." />
-                <Border x:Name="caixaAvisoAmbiente" Background="{StaticResource AvisoSuave}" CornerRadius="8" Padding="12,8"
+                <Border x:Name="caixaAvisoAmbiente" Background="{DynamicResource AvisoSuave}" CornerRadius="8" Padding="12,8"
                         Margin="0,12,0,0" Visibility="Collapsed">
-                    <TextBlock x:Name="txtAvisoAmbiente" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource Aviso}" />
+                    <TextBlock x:Name="txtAvisoAmbiente" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Aviso}" />
                 </Border>
 
                 <!-- Groq -->
@@ -117,7 +117,7 @@
                     <TextBlock Style="{StaticResource Rotulo2}" Text="Chave da API" />
                     <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,3"
                             Click="AbrirLink_Click" Tag="https://console.groq.com/keys">
-                        <TextBlock Text="Criar chave ↗" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                        <TextBlock Text="Criar chave ↗" FontSize="12" Foreground="{DynamicResource DestaqueTexto}" />
                     </Button>
                 </Grid>
                 <DockPanel>
@@ -138,7 +138,7 @@
                     <TextBlock Style="{StaticResource Rotulo2}" Text="Chave da API" />
                     <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,3"
                             Click="AbrirLink_Click" Tag="https://openrouter.ai/settings/keys">
-                        <TextBlock Text="Criar chave ↗" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                        <TextBlock Text="Criar chave ↗" FontSize="12" Foreground="{DynamicResource DestaqueTexto}" />
                     </Button>
                 </Grid>
                 <DockPanel>
@@ -153,7 +153,7 @@
                     <TextBlock Style="{StaticResource Rotulo2}" Text="Modelo da análise" />
                     <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="6,3"
                             Click="AbrirLink_Click" Tag="https://openrouter.ai/models?q=free">
-                        <TextBlock Text="Ver modelos ↗" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                        <TextBlock Text="Ver modelos ↗" FontSize="12" Foreground="{DynamicResource DestaqueTexto}" />
                     </Button>
                 </Grid>
                 <TextBox x:Name="txtModeloAnalise" Style="{StaticResource Caixa}" AutomationProperties.Name="Modelo da análise" />
@@ -164,6 +164,17 @@
 
                 <!-- Geral -->
                 <TextBlock Style="{StaticResource Secao}" Text="GERAL" />
+                <TextBlock Style="{StaticResource Rotulo2}" Text="Aparência" />
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="rbTemaAutomatico" GroupName="tema" Style="{StaticResource Segmento}" Tag="automatico"
+                                 Content="Igual ao Windows" Checked="Tema_Checked" />
+                    <RadioButton x:Name="rbTemaClaro" GroupName="tema" Style="{StaticResource Segmento}" Tag="claro"
+                                 Content="Claro" Checked="Tema_Checked" />
+                    <RadioButton x:Name="rbTemaEscuro" GroupName="tema" Style="{StaticResource Segmento}" Tag="escuro"
+                                 Content="Escuro" Checked="Tema_Checked" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Nota}" Text="Muda na hora. Fica nas preferências deste computador, não no .env." />
+
                 <TextBlock Style="{StaticResource Rotulo2}" Text="Idioma falado nos vídeos" />
                 <TextBox x:Name="txtIdioma" Style="{StaticResource Caixa}" Width="90" HorizontalAlignment="Left"
                          AutomationProperties.Name="Idioma" />
@@ -195,7 +206,7 @@
                 <TextBlock x:Name="txtGlossarioInfo" Style="{StaticResource Nota}" />
 
                 <!-- Resultado do "Testar" -->
-                <Border x:Name="caixaResultados" Background="{StaticResource FundoLateral}" CornerRadius="10" Padding="14,10"
+                <Border x:Name="caixaResultados" Background="{DynamicResource FundoLateral}" CornerRadius="10" Padding="14,10"
                         Margin="0,22,0,0" Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock x:Name="txtResultadosTitulo" Style="{StaticResource Rotulo}" Text="TESTE" Margin="0,0,0,6" />
@@ -206,7 +217,7 @@
         </ScrollViewer>
 
         <!-- Rodapé -->
-        <Border Grid.Row="1" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0" Background="{StaticResource FundoLateral}"
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Borda}" BorderThickness="0,1,0,0" Background="{DynamicResource FundoLateral}"
                 Padding="28,12">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -214,11 +225,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock x:Name="txtArquivoEnv" FontSize="11.5" Foreground="{StaticResource TextoSecundario}"
+                    <TextBlock x:Name="txtArquivoEnv" FontSize="11.5" Foreground="{DynamicResource TextoSecundario}"
                                TextTrimming="CharacterEllipsis" />
                     <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Left" Padding="0,2" Click="AbrirEnv_Click"
                             ToolTip="Para quem prefere editar o arquivo direto">
-                        <TextBlock Text="Abrir o .env no Bloco de Notas" FontSize="11.5" Foreground="{StaticResource DestaqueTexto}" />
+                        <TextBlock Text="Abrir o .env no Bloco de Notas" FontSize="11.5" Foreground="{DynamicResource DestaqueTexto}" />
                     </Button>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">

@@ -92,7 +92,7 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - Testado nos fictícios (com fala: 1 pedido, sem repetir a regra; mudo: nenhum pedido) e no vídeo real, aprovado pelo desenvolvedor.
 - Limitação conhecida do modelo gratuito: um pedido dito em várias falas seguidas pode virar card na tela errada, com a citação conferida (ver DECISOES). A conferência garante que o trecho existe, não que foi entendido.
 
-**Fase 4, concluída (interface WPF, layout baseado no modelo "F" do Claude Design; a Etapa 4, opcional, fica para depois):**
+**Fase 4, concluída (interface WPF, layout baseado no modelo "F" do Claude Design):**
 - ✅ Etapa 1, janela principal (`Minuta.Desktop`):
   - Opções à esquerda (formato em "pílulas", contexto, "Não enviar as telas", opções avançadas) e, à direita, um painel por estado: vazio (arrastar ou escolher), vídeo escolhido (`ffprobe`: duração, tem áudio), processando (lista de etapas, cancelar), concluído (citações conferidas, abrir, copiar, abrir pasta, salvar cópia) e erro (mensagem, o que fazer, onde parou, se gastou API).
   - Core: `ProgressoEtapa` (etapa e situação, parâmetro opcional do `ProcessarAsync`; o console não muda), `ProcessadorMinuta.GravarDocumento` (trocar o formato depois de gerar não chama API) e `NumerosDocumento` (palavras, itens por seção e citações).
@@ -113,11 +113,30 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - "Testar" (`VerificadorConfiguracao`) sem gastar crédito: Groq lista os modelos (chave e Whisper), OpenRouter consulta a chave (`/api/v1/key`) e a lista pública de modelos (existe, aceita JSON Schema, a visão aceita imagem); FFmpeg local.
   - Abre sozinha na primeira vez, quando falta chave ou modelo.
 - ✅ Ajustes pedidos depois do uso: formatos em cartões com uma linha de descrição dentro (a borda mostra que são clicáveis), Análise como padrão, "Ata de reunião", placeholder do contexto que some ao clicar. As caixas de texto aplicavam o espaçamento interno duas vezes (texto e placeholder desalinhados); corrigido no estilo.
+- ✅ Etapa 4, tema escuro:
+  - As cores do `App.xaml` são o tema claro; `TemaEscuro.xaml` tem as mesmas chaves com os valores do escuro (a logo fica num azul mais claro). `Tema.Aplicar` copia um conjunto por cima do outro.
+  - Todas as cores são usadas com `DynamicResource` no XAML e `SetResourceReference` no código (`MainWindow.ComCor`), então a troca vale na hora, sem reabrir. Cor nova tem que seguir essa regra.
+  - "Aparência" nas configurações: Igual ao Windows (padrão; lê `AppsUseLightTheme` e acompanha quando o Windows muda), Claro ou Escuro. Prévia na hora; guardado em `preferencias.json` ao salvar; Cancelar desfaz.
+  - O ⚙ do topo virou o botão de tema (lua no claro, sol no escuro): alterna entre Claro e Escuro e guarda na hora. "Igual ao Windows" só pelas configurações; o ⚙ de "Configurações" continua embaixo, ao lado do botão de gerar.
+  - Barra de título escura (`DwmSetWindowAttribute`, atributo 20). Caixa de marcar e barra de rolagem ganharam estilo próprio (as do Windows ficavam claras no escuro).
+  - Testado: telas de vídeo escolhido, processando, concluído, erro e configurações no escuro; troca para claro com as configurações abertas e volta ao cancelar.
+  - O "tema local" (nome, logo e cor de uma empresa, fora do git) fica para quando fizer falta.
+
+**Fase 5, em andamento:**
+- ✅ Importar transcrição pronta (reuniões):
+  - `LeitorTranscricao` lê `.vtt` (falante de `<v Nome>`), `.srt` e `.txt` com o tempo de cada fala (`[00:01:23] Nome: texto`, `01:23 - texto`, `Nome (00:01:23): texto`, `Nome 01:23` com o texto nas linhas seguintes, tempo sozinho na linha). Gera a mesma `Transcricao` do Whisper (`Modelo` "importada (.vtt)"), com o nome de quem falou na frente da fala.
+  - Cada fala fica com o tempo do arquivo (sem juntar falas seguidas, para a citação apontar o trecho certo); tempos fora de ordem são ordenados; linhas antes da primeira fala com tempo ficam de fora, com aviso; arquivo sem nenhuma fala com tempo dá erro com dica. UTF-8, UTF-16 com BOM ou Latin-1.
+  - `ProcessadorMinuta`: transcrição não usa FFmpeg, telas nem Groq; nova etapa `LerTranscricao`; a análise é reaproveitada pela assinatura, como nos vídeos. `ResultadoProcessamento.TranscricaoImportada`.
+  - A mensagem ao modelo avisa que é uma conversa sem vídeo nem telas (só para transcrições: a assinatura dos vídeos não mudou e as análises guardadas continuam valendo).
+  - Documento: "Transcrição:", "conferidas na transcrição", "Origem na transcrição"; no Resumo, "Do que se trata".
+  - Console: `minuta reuniao.vtt`. Interface: aceita `.vtt`/`.srt`/`.txt`, cartão de transcrição (falas, pessoas), três etapas, opções de telas e transcrição desligadas.
+  - Testado com reuniões fictícias (`.vtt` com 3 pessoas: 13 de 13 citações; `.txt`: 7 de 7) e na interface.
+  - Claude Meetings: a documentação oficial não traz exportação nem modelo próprio de anotações. Falta ver como a transcrição sai copiada da página da reunião (exemplo fictício) para conferir se o `.txt` cobre.
 
 **Próximos passos, em ordem de prioridade** (cada um precisa de liberação):
-1. Fase 4, Etapa 4 (opcional): tema local (nome, logo, cor) fora do git; tema escuro.
-2. Importar transcrição pronta (Claude Meetings, `.vtt`/`.srt`) para reuniões.
-3. Fase 3 (áudio longo), se aparecer necessidade.
+1. Claude Meetings: conferir o formato da transcrição copiada quando houver um exemplo.
+2. Fase 3 (áudio longo), se aparecer necessidade.
+- Tema local (nome, logo, cor de uma empresa, fora do git): só se fizer falta.
 - Perfis personalizados lidos de pasta local: só se fizer falta.
 - Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas; pedir que cada card cite também a fala que diz onde fica (tela/menu).
 

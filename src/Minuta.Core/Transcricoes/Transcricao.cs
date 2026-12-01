@@ -28,6 +28,10 @@ public sealed record Transcricao(
 
     public bool Vazia => Segmentos.All(s => string.IsNullOrWhiteSpace(s.Texto));
 
+    /// <summary>Lida de um arquivo pronto (<see cref="LeitorTranscricao"/>), não feita pelo Whisper.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Importada => Modelo.StartsWith(LeitorTranscricao.PrefixoModelo, StringComparison.Ordinal);
+
     /// <summary>Uma linha por trecho: "[mm:ss] texto". Trechos de baixa confiança terminam com "(?)".</summary>
     public string ParaTextoComTempos()
     {

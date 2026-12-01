@@ -69,7 +69,8 @@ static async Task<int> ExecutarAsync(string[] args, CancellationToken cancelamen
         BasePastaTrabalho = LerOpcao(args, "--trabalho") is { } trabalho ? Path.GetFullPath(trabalho) : config.PastaTrabalho,
     };
 
-    Console.WriteLine($"Vídeo: {video.FullName} ({Megabytes(video.Length)})");
+    var importada = LeitorTranscricao.Aceita(video);
+    Console.WriteLine($"{(importada ? "Transcrição" : "Vídeo")}: {video.FullName} ({Megabytes(video.Length)})");
     Console.WriteLine($"Documento em: {pastaSaida}");
     Console.WriteLine();
 
@@ -79,7 +80,7 @@ static async Task<int> ExecutarAsync(string[] args, CancellationToken cancelamen
 
     var t = resultado.Transcricao;
     Console.WriteLine();
-    Console.WriteLine($"Transcrição: {t.Segmentos.Count} trechos, duração {FormatarDuracao(t.Duracao)}"
+    Console.WriteLine($"Transcrição{(importada ? " importada" : "")}: {t.Segmentos.Count} trechos, duração {FormatarDuracao(t.Duracao)}"
         + (t.SegmentosDescartados > 0 ? $", {t.SegmentosDescartados} trecho(s) de silêncio/ruído descartado(s)" : "")
         + (t.Segmentos.Any(s => s.BaixaConfianca) ? $", {t.Segmentos.Count(s => s.BaixaConfianca)} com baixa confiança (?)" : "")
         + ".");
@@ -121,8 +122,9 @@ static void MostrarAnalise(AnaliseVideo a, string caminho)
 
     var citacoes = a.TodasAsCitacoes.ToList();
     var naoConferidas = citacoes.Where(c => !c.Conferida).ToList();
-    Console.WriteLine($"  Citações conferidas no vídeo: {citacoes.Count - naoConferidas.Count} de {citacoes.Count}"
-        + $" ({citacoes.Count(c => c.DaTela)} da tela).");
+    var daTela = citacoes.Count(c => c.DaTela);
+    Console.WriteLine($"  Citações conferidas: {citacoes.Count - naoConferidas.Count} de {citacoes.Count}"
+        + (daTela > 0 ? $" ({daTela} da tela)." : "."));
     foreach (var c in naoConferidas)
         Console.WriteLine($"  ⚠ não encontrada: \"{c.Trecho}\"");
 }
@@ -205,9 +207,12 @@ static void MostrarAjuda()
         Minuta — transforma vídeos de sistema (análise, relato de erro) em documento .md para o desenvolvimento.
 
         Uso:
-          minuta <video> [opções]   processa o vídeo
-          minuta --checar           confere chaves, modelos e FFmpeg
-          minuta --ajuda            mostra esta ajuda
+          minuta <video> [opções]        processa o vídeo (ou o áudio)
+          minuta <transcricao> [opções]  usa uma transcrição pronta (.vtt, .srt ou .txt com o tempo
+                                         de cada fala, ex.: "[00:01:23] Nome: texto"): sem áudio,
+                                         sem telas e sem Whisper; só a análise chama API
+          minuta --checar                confere chaves, modelos e FFmpeg
+          minuta --ajuda                 mostra esta ajuda
 
         Opções:
           --perfil <nome>     formato do documento (video.<perfil>.md); trocar não gasta API:

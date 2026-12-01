@@ -7,6 +7,9 @@ public enum EtapaMinuta
     LerTelas,
     ExtrairAudio,
     Transcrever,
+
+    /// <summary>Só quando a entrada é uma transcrição pronta (.vtt, .srt, .txt): no lugar das quatro anteriores.</summary>
+    LerTranscricao,
     Analisar,
     MontarDocumento,
 }

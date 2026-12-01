@@ -5,8 +5,10 @@ using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -18,6 +20,7 @@ using Minuta.Core.Configuracao;
 using Minuta.Core.Documentos;
 using Minuta.Core.Midia;
 using Minuta.Core.Transcricoes;
+using Shape = System.Windows.Shapes.Shape; // só o alias: System.Windows.Shapes.Path brigaria com System.IO.Path
 
 namespace Minuta.Desktop;
 
@@ -51,6 +54,8 @@ public partial class MainWindow : Window
     private string formatoId = "analise";
     private FileInfo? video;
     private InfoMidia? infoVideo;
+    /// <summary>Lida ao escolher, quando a entrada é uma transcrição pronta (.vtt, .srt, .txt); null para vídeo e áudio.</summary>
+    private TranscricaoImportada? transcricaoEscolhida;
     /// <summary>Onde gravar o documento (e a pasta de trabalho, se o .env não indicar outra). Começa na pasta do vídeo.</summary>
     private string? pastaDestino;
     /// <summary><c>MINUTA_PASTA_TRABALHO</c> do .env, lido ao escolher o vídeo; null = ao lado do documento.</summary>
@@ -69,10 +74,14 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        Tema.Aplicar(Tema.Ler(preferencias.Tema)); // antes de montar a tela, para não piscar no tema errado
         InitializeComponent();
+        SourceInitialized += (_, _) => Tema.AjustarBarraDeTitulo(this);
+        AtualizarBotaoTema();
+        Tema.Mudou += AtualizarBotaoTema;
         listaEtapas.ItemsSource = etapas;
         relogioTela.Tick += (_, _) => AtualizarCabecalhoProcessando();
-        txtFormatosAceitos.Text = "MP4, MKV, MOV, AVI, WEBM, WMV ou só áudio";
+        txtFormatosAceitos.Text = "MP4, MKV, MOV, AVI, WEBM, WMV, só áudio ou transcrição (VTT, SRT, TXT)";
 
         // Últimas escolhas (formato, telas, janela); a pasta de "Salvar em" entra ao escolher o vídeo.
         preferencias.AplicarJanela(this);
@@ -142,25 +151,37 @@ public partial class MainWindow : Window
                 Style = (Style)FindResource("Tecla"),
                 Child = new TextBlock { Text = tecla, FontSize = 11 },
             });
-            painelAtalhos.Children.Add(new TextBlock
+            painelAtalhos.Children.Add(ComCor(new TextBlock
             {
                 Text = acao,
                 FontSize = 12,
-                Foreground = (Brush)FindResource("TextoSecundario"),
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 18, 0),
-            });
+            }, TextBlock.ForegroundProperty, "TextoSecundario"));
         }
     }
 
     private void AdicionarTextoAtalhos(string texto) =>
-        painelAtalhos.Children.Add(new TextBlock
+        painelAtalhos.Children.Add(ComCor(new TextBlock
         {
             Text = texto,
             FontSize = 12,
-            Foreground = (Brush)FindResource("TextoSecundario"),
             VerticalAlignment = VerticalAlignment.Center,
-        });
+        }, TextBlock.ForegroundProperty, "TextoSecundario"));
+
+    /// <summary>
+    /// Cor do tema por referência (como DynamicResource no XAML): acompanha a troca de tema. Usar no lugar de
+    /// <c>FindResource</c>, que guarda a cor do tema de agora.
+    /// </summary>
+    private static T ComCor<T>(T alvo, DependencyProperty propriedade, string chave) where T : DependencyObject
+    {
+        switch (alvo)
+        {
+            case FrameworkElement elemento: elemento.SetResourceReference(propriedade, chave); break;
+            case FrameworkContentElement conteudo: conteudo.SetResourceReference(propriedade, chave); break;
+        }
+        return alvo;
+    }
 
     // ───────────────────────── Vídeo ─────────────────────────
 
@@ -174,7 +195,7 @@ public partial class MainWindow : Window
         var dialogo = new OpenFileDialog
         {
             Title = "Escolher vídeo",
-            Filter = $"Vídeos e áudios ({extensoes.Replace(";", ", ")})|{extensoes}|Todos os arquivos|*.*",
+            Filter = $"Vídeos, áudios e transcrições ({extensoes.Replace(";", ", ")})|{extensoes}|Todos os arquivos|*.*",
         };
         if (video?.DirectoryName is { } pasta && Directory.Exists(pasta))
             dialogo.InitialDirectory = pasta;
@@ -189,9 +210,14 @@ public partial class MainWindow : Window
         {
             var arquivo = ArquivoDeEntrada.Validar(caminho);
             var config = CarregarConfiguracao();
-            var ffmpeg = LocalizadorFfmpeg.Localizar(config.FfmpegPath);
             Cursor = Cursors.Wait;
-            var info = await new ExtratorAudio(ffmpeg).InspecionarAsync(arquivo.FullName);
+            // Transcrição pronta: lida já aqui (rápido, sem FFmpeg), para um arquivo sem tempos dar erro antes de gerar.
+            TranscricaoImportada? transcricao = null;
+            InfoMidia? info = null;
+            if (LeitorTranscricao.Aceita(arquivo))
+                transcricao = LeitorTranscricao.Ler(arquivo, config.Idioma);
+            else
+                info = await new ExtratorAudio(LocalizadorFfmpeg.Localizar(config.FfmpegPath)).InspecionarAsync(arquivo.FullName);
 
             if (video?.FullName != arquivo.FullName)
             {
@@ -202,6 +228,7 @@ public partial class MainWindow : Window
             baseTrabalhoConfig = config.PastaTrabalho;
             video = arquivo;
             infoVideo = info;
+            transcricaoEscolhida = transcricao;
             ultimoResultado = null;
             MostrarVideoEscolhido();
         }
@@ -222,7 +249,7 @@ public partial class MainWindow : Window
 
     private void MostrarVideoEscolhido(string? dica = null)
     {
-        if (video is null || infoVideo is null)
+        if (video is null || (infoVideo is null && transcricaoEscolhida is null))
         {
             MostrarEstado(Estado.Vazio);
             return;
@@ -230,19 +257,48 @@ public partial class MainWindow : Window
 
         txtNomeVideo.Text = video.Name;
         txtNomeVideo.ToolTip = video.FullName;
-        var duracao = infoVideo.Duracao is { } d ? Transcricao.FormatarTempo(d) : "?";
+        AjustarParaTranscricao(transcricaoEscolhida is not null);
+        if (transcricaoEscolhida is { } lida)
+        {
+            var t = lida.Transcricao;
+            var tempo = Transcricao.FormatarTempo(t.Duracao ?? TimeSpan.Zero);
+            txtDuracaoCartao.Text = tempo;
+            runMetaVideo.Text = $"{Megabytes(video.Length)} · até {tempo} · {t.Segmentos.Count} {(t.Segmentos.Count == 1 ? "fala" : "falas")} · ";
+            (runAudioVideo.Text, var corPessoas) = lida.Falantes.Count switch
+            {
+                0 => ("sem nome de quem fala", "Aviso"),
+                1 => ("✓ 1 pessoa", "Sucesso"),
+                var n => ($"✓ {n} pessoas", "Sucesso"),
+            };
+            ComCor(runAudioVideo, TextElement.ForegroundProperty, corPessoas);
+            ((FrameworkElement)runAudioVideo.Parent).ToolTip = lida.Falantes.Count > 0 ? string.Join(", ", lida.Falantes) : null;
+            MostrarEstado(Estado.Escolhido);
+            var refazAnalise = MostrarDestino();
+            txtDicaEntrada.Text = dica
+                ?? (lida.LinhasIgnoradas > 0
+                    ? $"{lida.LinhasIgnoradas} linha(s) antes da primeira fala com tempo ficam de fora (título, data?)."
+                    : refazAnalise
+                        ? "Para reaproveitar a análise já feita, salve na pasta da transcrição."
+                        : "Transcrição pronta: sem áudio nem telas, só a análise chama API.");
+            return;
+        }
+
+        var info = infoVideo!;
+        ((FrameworkElement)runAudioVideo.Parent).ToolTip = null;
+        var duracao = info.Duracao is { } d ? Transcricao.FormatarTempo(d) : "?";
         txtDuracaoCartao.Text = duracao;
         runMetaVideo.Text = $"{Megabytes(video.Length)} · {duracao} · ";
-        (runAudioVideo.Text, runAudioVideo.Foreground) = (infoVideo.TemAudio, infoVideo.TemVideo) switch
+        (runAudioVideo.Text, var corAudio) = (info.TemAudio, info.TemVideo) switch
         {
-            (true, true) => ("✓ áudio encontrado", (Brush)FindResource("Sucesso")),
-            (true, false) => ("só áudio: sem telas", (Brush)FindResource("Aviso")),
-            _ => ("sem áudio: o documento sai só das telas", (Brush)FindResource("Aviso")),
+            (true, true) => ("✓ áudio encontrado", "Sucesso"),
+            (true, false) => ("só áudio: sem telas", "Aviso"),
+            _ => ("sem áudio: o documento sai só das telas", "Aviso"),
         };
+        ComCor(runAudioVideo, TextElement.ForegroundProperty, corAudio);
         MostrarEstado(Estado.Escolhido);
         var refaz = MostrarDestino();
         txtDicaEntrada.Text = dica
-            ?? (!infoVideo.TemAudio && chkSemTelas.IsChecked == true
+            ?? (!info.TemAudio && chkSemTelas.IsChecked == true
                 ? "Sem áudio, o Minuta precisa das telas: desmarque \"Não enviar as telas\"."
                 : refaz
                     ? "Para reaproveitar o que já foi feito, salve na pasta do vídeo."
@@ -343,6 +399,8 @@ public partial class MainWindow : Window
             return;
         video = null;
         infoVideo = null;
+        transcricaoEscolhida = null;
+        AjustarParaTranscricao(false);
         pastaDestino = null;
         ultimoResultado = null;
         txtContexto.Text = "";
@@ -353,7 +411,25 @@ public partial class MainWindow : Window
     private void AbrirVideo_Click(object sender, RoutedEventArgs e)
     {
         if (video is not null)
-            AbrirComOWindows(video.FullName);
+            AbrirComOWindows(video.FullName, alternativa: transcricaoEscolhida is null ? null : "notepad.exe");
+    }
+
+    /// <summary>
+    /// Transcrição pronta: o cartão vira de documento e as opções de telas, áudio e transcrição ficam desligadas
+    /// (não se aplicam). Os valores marcados não mudam, para voltar como estavam quando vier um vídeo.
+    /// </summary>
+    private void AjustarParaTranscricao(bool transcricao)
+    {
+        txtRotuloEntrada.Text = transcricao ? "TRANSCRIÇÃO" : "VÍDEO";
+        btnCartaoEntrada.Tag = transcricao ? "" : "";
+        btnCartaoEntrada.ToolTip = transcricao ? "Abrir a transcrição" : "Abrir o vídeo no player do Windows";
+        System.Windows.Automation.AutomationProperties.SetName(btnCartaoEntrada, transcricao ? "Abrir a transcrição" : "Abrir o vídeo");
+        foreach (var opcao in new[] { chkSemTelas, chkRetranscrever, chkRefazerFrames, chkRedescrever })
+        {
+            opcao.IsEnabled = !transcricao;
+            opcao.Opacity = transcricao ? 0.5 : 1; // o CheckBox padrão nem sempre parece desligado
+            opcao.ToolTip = transcricao ? "Não se aplica a uma transcrição pronta." : null;
+        }
     }
 
     // ───────────────────────── Gerar ─────────────────────────
@@ -378,7 +454,7 @@ public partial class MainWindow : Window
             Contexto: string.IsNullOrWhiteSpace(txtContexto.Text) ? null : txtContexto.Text.Trim());
 
         etapas.Clear();
-        foreach (var etapa in EtapaTela.Todas())
+        foreach (var etapa in EtapaTela.Todas(transcricao: transcricaoEscolhida is not null))
             etapas.Add(etapa);
         avisos.Clear();
         algoEnviado = false;
@@ -528,12 +604,14 @@ public partial class MainWindow : Window
         runCitacoesTotal.Text = $"/ {n.Citacoes}";
         runCitacoesConferidas.Text = n.CitacoesConferidas.ToString();
         var tudoCerto = n.Citacoes > 0 && n.CitacoesNaoConferidas == 0;
-        var cor = (Brush)FindResource(tudoCerto ? "Sucesso" : "Aviso");
-        runCitacoesConferidas.Foreground = cor;
-        txtCitacoesTitulo.Foreground = cor;
-        seloContorno.Stroke = cor;
-        seloCirculo.Stroke = cor;
-        seloIcone.Foreground = cor;
+        var deTranscricao = ultimoResultado?.TranscricaoImportada == true;
+        var onde = deTranscricao ? "na transcrição" : "no vídeo";
+        var cor = tudoCerto ? "Sucesso" : "Aviso";
+        ComCor(runCitacoesConferidas, TextElement.ForegroundProperty, cor);
+        ComCor(txtCitacoesTitulo, TextBlock.ForegroundProperty, cor);
+        ComCor(seloContorno, Shape.StrokeProperty, cor);
+        ComCor(seloCirculo, Shape.StrokeProperty, cor);
+        ComCor(seloIcone, TextBlock.ForegroundProperty, cor);
         seloIcone.Text = tudoCerto ? "" : "";
 
         if (n.Citacoes == 0)
@@ -543,16 +621,18 @@ public partial class MainWindow : Window
         }
         else if (tudoCerto)
         {
-            txtCitacoesTitulo.Text = "citações conferidas no vídeo";
-            txtCitacoesExplicacao.Text = "Cada trecho citado foi achado na fala ou nas telas, com o minuto ao lado. "
-                + "Isso confirma que ele existe; o sentido, confira no vídeo se tiver dúvida.";
+            txtCitacoesTitulo.Text = $"citações conferidas {onde}";
+            txtCitacoesExplicacao.Text = (deTranscricao
+                    ? "Cada trecho citado foi achado nas falas da transcrição, com o minuto ao lado. "
+                    : "Cada trecho citado foi achado na fala ou nas telas, com o minuto ao lado. ")
+                + $"Isso confirma que ele existe; o sentido, confira {onde} se tiver dúvida.";
         }
         else
         {
             txtCitacoesTitulo.Text = n.CitacoesNaoConferidas == 1
-                ? "citações conferidas — 1 não foi achada no vídeo"
-                : $"citações conferidas — {n.CitacoesNaoConferidas} não foram achadas no vídeo";
-            txtCitacoesExplicacao.Text = "As não achadas estão marcadas com ⚠ no documento: confira no vídeo antes de usar.";
+                ? $"citações conferidas — 1 não foi achada {onde}"
+                : $"citações conferidas — {n.CitacoesNaoConferidas} não foram achadas {onde}";
+            txtCitacoesExplicacao.Text = $"As não achadas estão marcadas com ⚠ no documento: confira {onde} antes de usar.";
         }
     }
 
@@ -673,14 +753,13 @@ public partial class MainWindow : Window
             foreach (var e in etapas)
             {
                 var falhou = e == etapaQueFalhou;
-                trilhaErro.Children.Add(new TextBlock
+                trilhaErro.Children.Add(ComCor(new TextBlock
                 {
                     Text = (falhou ? "✕ " : "") + e.Nome,
                     FontSize = 11.5,
                     Margin = new Thickness(0, 0, 12, 2),
-                    Foreground = (Brush)FindResource(falhou ? "Erro" : e.Terminada ? "TextoSecundario" : "TextoFraco"),
                     TextDecorations = falhou ? TextDecorations.Underline : null,
-                });
+                }, TextBlock.ForegroundProperty, falhou ? "Erro" : e.Terminada ? "TextoSecundario" : "TextoFraco"));
             }
         }
 
@@ -688,7 +767,7 @@ public partial class MainWindow : Window
         txtErroCusto.Text = nadaEnviado
             ? "\U0001F512 Nada foi enviado · nenhum crédito gasto"
             : "Algumas etapas já chamaram a API; as concluídas ficam guardadas.";
-        txtErroCusto.Foreground = (Brush)FindResource(nadaEnviado ? "Sucesso" : "TextoSecundario");
+        ComCor(txtErroCusto, TextBlock.ForegroundProperty, nadaEnviado ? "Sucesso" : "TextoSecundario");
 
         detalhesDoErro = string.Join(Environment.NewLine, new[]
         {
@@ -736,12 +815,32 @@ public partial class MainWindow : Window
 
     private void Configuracoes_Click(object sender, RoutedEventArgs e) => AbrirConfiguracoes();
 
+    /// <summary>
+    /// O botão do topo alterna entre claro e escuro e guarda a escolha (vale mesmo se estava "Igual ao Windows").
+    /// Para voltar a acompanhar o Windows, Configurações › Aparência.
+    /// </summary>
+    private void Tema_Click(object sender, RoutedEventArgs e)
+    {
+        Tema.Aplicar(Tema.EmUsoEscuro ? ModoTema.Claro : ModoTema.Escuro);
+        preferencias.Tema = Tema.Gravar(Tema.Modo);
+        preferencias.Salvar();
+    }
+
+    /// <summary>Lua no claro (vai para o escuro), sol no escuro (vai para o claro).</summary>
+    private void AtualizarBotaoTema()
+    {
+        txtIconeTema.Text = Tema.EmUsoEscuro ? "" : "";
+        var dica = Tema.EmUsoEscuro ? "Usar o tema claro" : "Usar o tema escuro";
+        btnTema.ToolTip = dica;
+        AutomationProperties.SetName(btnTema, dica);
+    }
+
     /// <returns>Se as configurações foram salvas.</returns>
     private bool AbrirConfiguracoes(string? introducao = null)
     {
         if (estado == Estado.Processando)
             return false;
-        var janela = new JanelaConfiguracoes(introducao) { Owner = this };
+        var janela = new JanelaConfiguracoes(preferencias, introducao) { Owner = this };
         janela.ShowDialog();
         if (!janela.Salvou)
             return false;
@@ -844,8 +943,11 @@ public partial class MainWindow : Window
 
     private void DestacarAreaSoltar(bool destacar)
     {
-        retSoltar.Stroke = (Brush)FindResource(destacar ? "Destaque" : "BordaForte");
-        retSoltar.Fill = destacar ? (Brush)FindResource("DestaqueSuave") : Brushes.Transparent;
+        ComCor(retSoltar, Shape.StrokeProperty, destacar ? "Destaque" : "BordaForte");
+        if (destacar)
+            ComCor(retSoltar, Shape.FillProperty, "DestaqueSuave");
+        else
+            retSoltar.Fill = Brushes.Transparent;
     }
 
     private void Janela_Closing(object? sender, CancelEventArgs e)

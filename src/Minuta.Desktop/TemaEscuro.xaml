@@ -1,0 +1,33 @@
+<!--
+    Tema escuro: as mesmas chaves de cor do App.xaml (que é o tema claro), com outros valores.
+    Tema.Aplicar copia estas cores por cima das do App.xaml; as telas usam DynamicResource e mudam na hora.
+    Texto sobre o azul continua branco nos dois temas.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Fundo" Color="#1C1C1F" />
+    <SolidColorBrush x:Key="FundoLateral" Color="#161618" />
+    <SolidColorBrush x:Key="Hover" Color="#2A2A2F" />
+    <SolidColorBrush x:Key="Borda" Color="#313137" />
+    <SolidColorBrush x:Key="BordaForte" Color="#47474F" />
+    <SolidColorBrush x:Key="Texto" Color="#EDEDEF" />
+    <SolidColorBrush x:Key="TextoSecundario" Color="#B3B3BC" />
+    <SolidColorBrush x:Key="TextoFraco" Color="#8B8B95" />
+    <SolidColorBrush x:Key="Destaque" Color="#4A6FE8" />
+    <SolidColorBrush x:Key="DestaqueHover" Color="#5B7EEF" />
+    <SolidColorBrush x:Key="DestaquePressionado" Color="#3B5DCC" />
+    <SolidColorBrush x:Key="DestaqueSuave" Color="#202739" />
+    <SolidColorBrush x:Key="DestaqueBorda" Color="#3A4C86" />
+    <SolidColorBrush x:Key="DestaqueTexto" Color="#9DB4FA" />
+    <SolidColorBrush x:Key="Sucesso" Color="#56C38E" />
+    <SolidColorBrush x:Key="SucessoSuave" Color="#1A2C22" />
+    <SolidColorBrush x:Key="Erro" Color="#F2786E" />
+    <SolidColorBrush x:Key="ErroSuave" Color="#3B1E1C" />
+    <SolidColorBrush x:Key="Aviso" Color="#E5B454" />
+    <SolidColorBrush x:Key="AvisoSuave" Color="#392F1A" />
+
+    <!-- Logo: o azul da marca fica mais claro para não sumir no fundo escuro. -->
+    <SolidColorBrush x:Key="Marca" Color="#5A86D8" />
+    <SolidColorBrush x:Key="MarcaSucesso" Color="#2FA867" />
+    <SolidColorBrush x:Key="MarcaErro" Color="#E0554A" />
+</ResourceDictionary>

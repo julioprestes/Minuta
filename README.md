@@ -4,6 +4,8 @@
 
 O Minuta transforma vídeos em que alguém mostra um sistema na tela e explica um pedido ou um erro em um documento Markdown curto para desenvolvimento. O documento traz resumo, regras de negócio, dúvidas em aberto, passos para reproduzir e cards de tarefa. Cada item cita o momento do vídeo (`[mm:ss]`) que o justifica, e o próprio programa confere se o trecho citado existe na fala ou na tela.
 
+Também aceita a transcrição pronta de uma reunião (`.vtt`, `.srt` ou `.txt` com o tempo de cada fala) e gera o mesmo documento, sem áudio nem telas.
+
 ![Janela do Minuta com um documento pronto e 11 de 11 citações conferidas](docs/janela.png)
 
 ## Arquitetura
@@ -11,6 +13,7 @@ O Minuta transforma vídeos em que alguém mostra um sistema na tela e explica u
 ```
 vídeo ─▶ FFmpeg ─▶ áudio ─▶ Whisper (Groq) ────────────▶ falas [mm:ss] ─┐
       └▶ FFmpeg ─▶ telas que mudam ─▶ modelo de visão ─▶ telas [mm:ss] ─┴▶ linha do tempo
+transcrição pronta (.vtt, .srt, .txt) ─────────────────▶ falas [mm:ss] ──▶ linha do tempo
 
 linha do tempo ─▶ modelo de linguagem (OpenRouter) ─▶ JSON validado ─▶ conferência das citações ─▶ .md
 ```
@@ -22,7 +25,7 @@ linha do tempo ─▶ modelo de linguagem (OpenRouter) ─▶ JSON validado ─�
 ## Tecnologias
 
 - **Linguagem:** C# / .NET 10
-- **Interface:** WPF
+- **Interface:** WPF, com tema claro e escuro
 - **Mídia:** FFmpeg (áudio e quadros do vídeo)
 - **IA:** Whisper via Groq (transcrição) e modelos via OpenRouter (análise e visão), com saída em JSON Schema
 - **Testes:** xUnit
@@ -54,6 +57,7 @@ Pelo console:
 
 ```bash
 dotnet run --project src/Minuta.Cli -- caminho/do/video.mp4 --perfil resumo
+dotnet run --project src/Minuta.Cli -- caminho/da/reuniao.vtt --perfil ata
 ```
 
 Para gerar um `.exe` único, que roda sem o .NET instalado:

@@ -46,7 +46,13 @@ public sealed class EtapaTela(EtapaMinuta etapa, string nome, string icone) : IN
 
     public bool Terminada => estado is EstadoEtapa.Concluida or EstadoEtapa.Reaproveitada or EstadoEtapa.Pulada;
 
-    public static IEnumerable<EtapaTela> Todas() =>
+    /// <param name="transcricao">A entrada é uma transcrição pronta: sem telas, áudio nem Whisper.</param>
+    public static IEnumerable<EtapaTela> Todas(bool transcricao = false) => transcricao
+        ? DoVideo().Where(e => e.Etapa is EtapaMinuta.Analisar or EtapaMinuta.MontarDocumento)
+            .Prepend(new EtapaTela(EtapaMinuta.LerTranscricao, "Lendo a transcrição", ""))
+        : DoVideo();
+
+    private static IEnumerable<EtapaTela> DoVideo() =>
     [
         new(EtapaMinuta.EscolherTelas, "Escolhendo as telas", ""),
         new(EtapaMinuta.LerTelas, "Lendo as telas", ""),

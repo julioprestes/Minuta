@@ -6,13 +6,17 @@ namespace Minuta.Core.Midia;
 /// </summary>
 public static class ArquivoDeEntrada
 {
-    public static readonly IReadOnlySet<string> ExtensoesAceitas = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    public static readonly IReadOnlySet<string> ExtensoesMidia = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         // vídeo
         ".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".m4v",
         // áudio (útil para testar só a transcrição)
         ".mp3", ".m4a", ".wav", ".ogg", ".flac",
     };
+
+    /// <summary>Vídeo, áudio ou transcrição pronta (<see cref="Transcricoes.LeitorTranscricao"/>).</summary>
+    public static readonly IReadOnlySet<string> ExtensoesAceitas =
+        new HashSet<string>(ExtensoesMidia.Concat(Transcricoes.LeitorTranscricao.Extensoes), StringComparer.OrdinalIgnoreCase);
 
     public static FileInfo Validar(string? caminho)
     {

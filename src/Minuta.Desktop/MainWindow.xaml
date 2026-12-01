@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:Minuta.Desktop"
         Title="Minuta" Width="920" Height="680" MinWidth="820" MinHeight="620" Icon="Recursos/minuta.ico"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource Fundo}" Foreground="{StaticResource Texto}"
+        Background="{DynamicResource Fundo}" Foreground="{DynamicResource Texto}"
         FontFamily="{StaticResource FonteTexto}" FontSize="14"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True"
         AllowDrop="True"
@@ -31,10 +31,10 @@
                     </Grid.RowDefinitions>
 
                     <Grid Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <Ellipse x:Name="circulo" Stroke="{StaticResource BordaForte}" StrokeThickness="1.2" />
+                        <Ellipse x:Name="circulo" Stroke="{DynamicResource BordaForte}" StrokeThickness="1.2" />
                         <TextBlock x:Name="icone" Style="{StaticResource Icone}" FontSize="13" HorizontalAlignment="Center"
                                    Visibility="Collapsed" />
-                        <Path x:Name="girando" Data="M 9,1 A 8,8 0 0 1 17,9" Stroke="{StaticResource Destaque}" StrokeThickness="2"
+                        <Path x:Name="girando" Data="M 9,1 A 8,8 0 0 1 17,9" Stroke="{DynamicResource Destaque}" StrokeThickness="2"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
                             <Path.RenderTransform>
                                 <RotateTransform />
@@ -53,52 +53,52 @@
                     </Grid>
 
                     <TextBlock x:Name="nome" Grid.Column="1" Text="{Binding Nome}" VerticalAlignment="Center"
-                               Foreground="{StaticResource TextoSecundario}" />
+                               Foreground="{DynamicResource TextoSecundario}" />
                     <TextBlock Grid.Column="2" Text="{Binding TextoDireita}" VerticalAlignment="Center" FontSize="12.5"
-                               Foreground="{StaticResource TextoSecundario}" Margin="12,0,0,0" />
+                               Foreground="{DynamicResource TextoSecundario}" Margin="12,0,0,0" />
                     <TextBlock x:Name="abaixo" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding TextoAbaixo}"
-                               FontSize="12.5" Foreground="{StaticResource DestaqueTexto}" Margin="0,3,0,0" Visibility="Collapsed" />
+                               FontSize="12.5" Foreground="{DynamicResource DestaqueTexto}" Margin="0,3,0,0" Visibility="Collapsed" />
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding Estado}" Value="{x:Static local:EstadoEtapa.Atual}">
-                    <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource DestaqueBorda}" />
-                    <Setter TargetName="b" Property="Background" Value="{StaticResource Fundo}" />
+                    <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource DestaqueBorda}" />
+                    <Setter TargetName="b" Property="Background" Value="{DynamicResource Fundo}" />
                     <Setter TargetName="circulo" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="girando" Property="Visibility" Value="Visible" />
                     <Setter TargetName="nome" Property="FontWeight" Value="SemiBold" />
-                    <Setter TargetName="nome" Property="Foreground" Value="{StaticResource Texto}" />
+                    <Setter TargetName="nome" Property="Foreground" Value="{DynamicResource Texto}" />
                     <Setter TargetName="abaixo" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Estado}" Value="{x:Static local:EstadoEtapa.Concluida}">
                     <Setter TargetName="circulo" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="icone" Property="Visibility" Value="Visible" />
                     <Setter TargetName="icone" Property="Text" Value="&#xE73E;" />
-                    <Setter TargetName="icone" Property="Foreground" Value="{StaticResource Sucesso}" />
-                    <Setter TargetName="nome" Property="Foreground" Value="{StaticResource Texto}" />
+                    <Setter TargetName="icone" Property="Foreground" Value="{DynamicResource Sucesso}" />
+                    <Setter TargetName="nome" Property="Foreground" Value="{DynamicResource Texto}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Estado}" Value="{x:Static local:EstadoEtapa.Reaproveitada}">
                     <Setter TargetName="circulo" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="icone" Property="Visibility" Value="Visible" />
                     <Setter TargetName="icone" Property="Text" Value="&#xE73E;" />
-                    <Setter TargetName="icone" Property="Foreground" Value="{StaticResource TextoFraco}" />
-                    <Setter TargetName="nome" Property="Foreground" Value="{StaticResource Texto}" />
+                    <Setter TargetName="icone" Property="Foreground" Value="{DynamicResource TextoFraco}" />
+                    <Setter TargetName="nome" Property="Foreground" Value="{DynamicResource Texto}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Estado}" Value="{x:Static local:EstadoEtapa.Pulada}">
                     <Setter TargetName="circulo" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="icone" Property="Visibility" Value="Visible" />
                     <Setter TargetName="icone" Property="FontFamily" Value="{StaticResource FonteTexto}" />
                     <Setter TargetName="icone" Property="Text" Value="—" />
-                    <Setter TargetName="icone" Property="Foreground" Value="{StaticResource TextoFraco}" />
-                    <Setter TargetName="nome" Property="Foreground" Value="{StaticResource TextoFraco}" />
+                    <Setter TargetName="icone" Property="Foreground" Value="{DynamicResource TextoFraco}" />
+                    <Setter TargetName="nome" Property="Foreground" Value="{DynamicResource TextoFraco}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Estado}" Value="{x:Static local:EstadoEtapa.Falhou}">
-                    <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Erro}" />
+                    <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Erro}" />
                     <Setter TargetName="circulo" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="icone" Property="Visibility" Value="Visible" />
                     <Setter TargetName="icone" Property="Text" Value="&#xE711;" />
-                    <Setter TargetName="icone" Property="Foreground" Value="{StaticResource Erro}" />
-                    <Setter TargetName="nome" Property="Foreground" Value="{StaticResource Erro}" />
+                    <Setter TargetName="icone" Property="Foreground" Value="{DynamicResource Erro}" />
+                    <Setter TargetName="nome" Property="Foreground" Value="{DynamicResource Erro}" />
                 </DataTrigger>
                 <!-- Por último, para valer sobre o "Atual": sem detalhe, sem a segunda linha. -->
                 <DataTrigger Binding="{Binding TextoAbaixo}" Value="{x:Null}">
@@ -116,16 +116,15 @@
         </Grid.RowDefinitions>
 
         <!-- Cabeçalho: logo e configurações -->
-        <Border BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1">
+        <Border BorderBrush="{DynamicResource Borda}" BorderThickness="0,0,0,1">
             <Grid Margin="18,0,12,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ContentControl Template="{StaticResource LogoMarca}" Width="30" Height="30" Focusable="False" IsTabStop="False" />
                     <TextBlock Text="Minuta" FontSize="15" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Click="Configuracoes_Click" ToolTip="Configurações"
-                        AutomationProperties.Name="Configurações">
-                    <TextBlock Style="{StaticResource Icone}" Text="&#xE713;" FontSize="17" />
+                        x:Name="btnTema" Click="Tema_Click">
+                    <TextBlock x:Name="txtIconeTema" Style="{StaticResource Icone}" Text="&#xE708;" FontSize="17" />
                 </Button>
             </Grid>
         </Border>
@@ -137,15 +136,15 @@
             </Grid.ColumnDefinitions>
 
             <!-- Coluna de opções -->
-            <Border Background="{StaticResource FundoLateral}" BorderBrush="{StaticResource Borda}" BorderThickness="0,0,1,0">
+            <Border Background="{DynamicResource FundoLateral}" BorderBrush="{DynamicResource Borda}" BorderThickness="0,0,1,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="colunaOpcoes" Margin="18,18,18,18">
                         <TextBlock Style="{StaticResource Rotulo}" Text="FORMATO DO DOCUMENTO" />
-                        <Border x:Name="seloTrocar" Background="{StaticResource SucessoSuave}" CornerRadius="10" Padding="8,3"
+                        <Border x:Name="seloTrocar" Background="{DynamicResource SucessoSuave}" CornerRadius="10" Padding="8,3"
                                 HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icone}" Text="&#xE72C;" FontSize="10" Foreground="{StaticResource Sucesso}" />
-                                <TextBlock Text="Trocar refaz na hora, sem custo" FontSize="11.5" Foreground="{StaticResource Sucesso}" Margin="5,0,0,0" />
+                                <TextBlock Style="{StaticResource Icone}" Text="&#xE72C;" FontSize="10" Foreground="{DynamicResource Sucesso}" />
+                                <TextBlock Text="Trocar refaz na hora, sem custo" FontSize="11.5" Foreground="{DynamicResource Sucesso}" Margin="5,0,0,0" />
                             </StackPanel>
                         </Border>
 
@@ -168,7 +167,7 @@
                                      AutomationProperties.Name="Contexto (opcional)" />
                             <!-- Exemplo dentro da caixa: some ao clicar nela ou ao digitar. -->
                             <TextBlock Text="Ex.: texto do chamado" FontSize="13" Margin="11,8,10,0" IsHitTestVisible="False"
-                                       Foreground="{StaticResource TextoFraco}">
+                                       Foreground="{DynamicResource TextoFraco}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -186,18 +185,18 @@
                             </TextBlock>
                         </Grid>
                         <TextBlock Text="Orienta a análise, mas não é citado como se fosse do vídeo." TextWrapping="Wrap"
-                                   FontSize="11.5" Foreground="{StaticResource TextoSecundario}" Margin="2,5,0,0" />
+                                   FontSize="11.5" Foreground="{DynamicResource TextoSecundario}" Margin="2,5,0,0" />
 
                         <CheckBox x:Name="chkSemTelas" Content="Não enviar as telas" Margin="0,16,0,0" FontSize="13.5" />
                         <TextBlock Text="As imagens do vídeo vão para um serviço de IA. Marque se houver dados sensíveis."
-                                   TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextoSecundario}" Margin="20,2,0,0" />
+                                   TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextoSecundario}" Margin="20,2,0,0" />
 
                         <ToggleButton x:Name="tglAvancadas" Style="{StaticResource Expansor}" Content="Opções avançadas"
                                       Margin="0,18,0,0" HorizontalAlignment="Left" />
                         <StackPanel Visibility="{Binding IsChecked, ElementName=tglAvancadas, Converter={StaticResource BoolParaVisibilidade}}"
                                     Margin="0,8,0,0">
                             <TextBlock Text="Refazem o que já está salvo e chamam a API de novo. Desmarcam sozinhas depois de gerar."
-                                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextoSecundario}" Margin="0,0,0,6" />
+                                       TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextoSecundario}" Margin="0,0,0,6" />
                             <CheckBox x:Name="chkRetranscrever" Content="Transcrever de novo" Margin="0,3" FontSize="13" />
                             <CheckBox x:Name="chkRefazerFrames" Content="Escolher as telas de novo" Margin="0,3" FontSize="13" />
                             <CheckBox x:Name="chkRedescrever" Content="Ler as telas de novo" Margin="0,3" FontSize="13" />
@@ -219,20 +218,20 @@
 
                     <!-- F1: área para soltar o vídeo -->
                     <Grid x:Name="areaSoltar">
-                        <Rectangle x:Name="retSoltar" RadiusX="14" RadiusY="14" Stroke="{StaticResource BordaForte}"
+                        <Rectangle x:Name="retSoltar" RadiusX="14" RadiusY="14" Stroke="{DynamicResource BordaForte}"
                                    StrokeThickness="1.5" StrokeDashArray="5 4" Fill="Transparent" />
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
                             <Grid Width="64" Height="64">
-                                <Ellipse Fill="{StaticResource DestaqueSuave}" />
-                                <TextBlock Style="{StaticResource Icone}" Text="&#xE898;" FontSize="26" Foreground="{StaticResource Destaque}"
+                                <Ellipse Fill="{DynamicResource DestaqueSuave}" />
+                                <TextBlock Style="{StaticResource Icone}" Text="&#xE898;" FontSize="26" Foreground="{DynamicResource Destaque}"
                                            HorizontalAlignment="Center" />
                             </Grid>
                             <TextBlock Text="Arraste o vídeo aqui" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,0" />
                             <TextBlock Text="A fala e as telas viram um documento curto para a equipe." FontSize="13"
-                                       Foreground="{StaticResource TextoSecundario}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                       Foreground="{DynamicResource TextoSecundario}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                             <Button Style="{StaticResource BotaoSecundario}" Content="Escolher vídeo…" HorizontalAlignment="Center"
                                     Margin="0,16,0,0" Click="EscolherVideo_Click" />
-                            <TextBlock x:Name="txtFormatosAceitos" FontSize="12" Foreground="{StaticResource TextoFraco}"
+                            <TextBlock x:Name="txtFormatosAceitos" FontSize="12" Foreground="{DynamicResource TextoFraco}"
                                        HorizontalAlignment="Center" Margin="0,10,0,0" />
                         </StackPanel>
                     </Grid>
@@ -245,20 +244,21 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Style="{StaticResource Rotulo}" Text="VÍDEO" />
-                        <Button Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Cursor="Hand"
-                                Click="AbrirVideo_Click" ToolTip="Abrir o vídeo no player do Windows"
+                        <TextBlock x:Name="txtRotuloEntrada" Style="{StaticResource Rotulo}" Text="VÍDEO" />
+                        <!-- Tag: o glifo do meio do cartão (play para vídeo, documento para transcrição). -->
+                        <Button x:Name="btnCartaoEntrada" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Cursor="Hand"
+                                Tag="&#xE768;" Click="AbrirVideo_Click" ToolTip="Abrir o vídeo no player do Windows"
                                 FocusVisualStyle="{StaticResource FocoArredondado}" AutomationProperties.Name="Abrir o vídeo">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Grid>
-                                        <Border Background="{StaticResource Borda}" CornerRadius="6" Margin="10,10,-10,-10" />
-                                        <Border x:Name="cartao" Background="{StaticResource Fundo}" BorderBrush="{StaticResource BordaForte}"
+                                        <Border Background="{DynamicResource Borda}" CornerRadius="6" Margin="10,10,-10,-10" />
+                                        <Border x:Name="cartao" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource BordaForte}"
                                                 BorderThickness="1" CornerRadius="6" Width="300" Height="168">
                                             <Grid>
                                                 <Grid Width="54" Height="54" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <Ellipse x:Name="play" Stroke="{StaticResource BordaForte}" Fill="{StaticResource Fundo}" />
-                                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE768;" FontSize="18" HorizontalAlignment="Center"
+                                                    <Ellipse x:Name="play" Stroke="{DynamicResource BordaForte}" Fill="{DynamicResource Fundo}" />
+                                                    <TextBlock Style="{StaticResource Icone}" Text="{TemplateBinding Tag}" FontSize="18" HorizontalAlignment="Center"
                                                                Margin="3,0,0,0" />
                                                 </Grid>
                                                 <ContentPresenter HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10" />
@@ -267,14 +267,14 @@
                                     </Grid>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="cartao" Property="BorderBrush" Value="{StaticResource Destaque}" />
-                                            <Setter TargetName="play" Property="Fill" Value="{StaticResource DestaqueSuave}" />
+                                            <Setter TargetName="cartao" Property="BorderBrush" Value="{DynamicResource Destaque}" />
+                                            <Setter TargetName="play" Property="Fill" Value="{DynamicResource DestaqueSuave}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </Button.Template>
-                            <Border BorderBrush="{StaticResource Texto}" BorderThickness="1" CornerRadius="9" Padding="7,1"
-                                    Background="{StaticResource Fundo}">
+                            <Border BorderBrush="{DynamicResource Texto}" BorderThickness="1" CornerRadius="9" Padding="7,1"
+                                    Background="{DynamicResource Fundo}">
                                 <TextBlock x:Name="txtDuracaoCartao" FontSize="11.5" />
                             </Border>
                         </Button>
@@ -286,7 +286,7 @@
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="txtNomeVideo" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock FontSize="12" Margin="0,2,0,0">
-                                    <Run x:Name="runMetaVideo" Foreground="{StaticResource TextoSecundario}" />
+                                    <Run x:Name="runMetaVideo" Foreground="{DynamicResource TextoSecundario}" />
                                     <Run x:Name="runAudioVideo" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>
@@ -300,7 +300,7 @@
                         </Grid>
 
                         <!-- Onde o documento e a pasta de trabalho serão gravados -->
-                        <Border Grid.Row="3" Margin="0,14,0,0" BorderBrush="{StaticResource Borda}" BorderThickness="1"
+                        <Border Grid.Row="3" Margin="0,14,0,0" BorderBrush="{DynamicResource Borda}" BorderThickness="1"
                                 CornerRadius="8" Padding="12,9">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -309,15 +309,15 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource Icone}" Text="&#xE8B7;" FontSize="16" VerticalAlignment="Top"
-                                           Margin="0,2,10,0" Foreground="{StaticResource TextoSecundario}" />
+                                           Margin="0,2,10,0" Foreground="{DynamicResource TextoSecundario}" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock FontSize="12.5" TextTrimming="CharacterEllipsis">
-                                        <Run Text="Salvar em" Foreground="{StaticResource TextoSecundario}" />
+                                        <Run Text="Salvar em" Foreground="{DynamicResource TextoSecundario}" />
                                         <Run x:Name="runPastaDestino" FontWeight="SemiBold" />
                                     </TextBlock>
-                                    <TextBlock x:Name="txtArquivosDestino" FontSize="11.5" Foreground="{StaticResource TextoFraco}"
+                                    <TextBlock x:Name="txtArquivosDestino" FontSize="11.5" Foreground="{DynamicResource TextoFraco}"
                                                TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
-                                    <TextBlock x:Name="txtAvisoDestino" FontSize="12" Foreground="{StaticResource Aviso}"
+                                    <TextBlock x:Name="txtAvisoDestino" FontSize="12" Foreground="{DynamicResource Aviso}"
                                                TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -326,7 +326,7 @@
                                             ToolTip="Escolher a pasta do documento e dos arquivos de trabalho (fica lembrada para os próximos vídeos)" />
                                     <Button x:Name="btnPastaDoVideo" Style="{StaticResource BotaoTexto}" Margin="0,4,0,0" Padding="4,2"
                                             HorizontalAlignment="Center" Click="UsarPastaDoVideo_Click" Visibility="Collapsed">
-                                        <TextBlock Text="Pasta do vídeo" FontSize="12" Foreground="{StaticResource DestaqueTexto}" />
+                                        <TextBlock Text="Pasta do vídeo" FontSize="12" Foreground="{DynamicResource DestaqueTexto}" />
                                     </Button>
                                 </StackPanel>
                             </Grid>
@@ -342,7 +342,7 @@
                     </Button>
 
                     <Grid Grid.Row="2" Margin="0,12,0,0">
-                        <TextBlock x:Name="txtDicaEntrada" FontSize="13" Foreground="{StaticResource DestaqueTexto}" TextWrapping="Wrap"
+                        <TextBlock x:Name="txtDicaEntrada" FontSize="13" Foreground="{DynamicResource DestaqueTexto}" TextWrapping="Wrap"
                                    VerticalAlignment="Center" Margin="0,0,150,0" Text="Escolha um vídeo para começar." />
                         <Button Style="{StaticResource BotaoTexto}" HorizontalAlignment="Right" Click="Configuracoes_Click">
                             <StackPanel Orientation="Horizontal">
@@ -369,7 +369,7 @@
                         <ContentControl Template="{StaticResource LogoProcessando}" Width="56" Height="56" Focusable="False" IsTabStop="False" />
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="txtTituloEtapa" FontSize="24" FontWeight="SemiBold" Text="Preparando…" />
-                            <TextBlock x:Name="txtSubtituloEtapa" FontSize="13" Foreground="{StaticResource TextoSecundario}" Margin="0,2,0,0" />
+                            <TextBlock x:Name="txtSubtituloEtapa" FontSize="13" Foreground="{DynamicResource TextoSecundario}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                     <Grid Grid.Row="1" Margin="0,20,0,10">
@@ -378,7 +378,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ProgressBar x:Name="barraProgresso" Style="{StaticResource Barra}" Maximum="1" VerticalAlignment="Center" />
-                        <TextBlock x:Name="txtProgresso" Grid.Column="1" FontSize="13" Margin="12,0,0,0" Foreground="{StaticResource TextoSecundario}" />
+                        <TextBlock x:Name="txtProgresso" Grid.Column="1" FontSize="13" Margin="12,0,0,0" Foreground="{DynamicResource TextoSecundario}" />
                     </Grid>
                     <ItemsControl x:Name="listaEtapas" Grid.Row="2" Focusable="False" />
                     <Grid Grid.Row="3">
@@ -407,12 +407,12 @@
                         <ContentControl Template="{StaticResource LogoConcluido}" Width="56" Height="56" Focusable="False" IsTabStop="False" />
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Documento pronto." FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock x:Name="txtLinhaNumeros" FontSize="13" Foreground="{StaticResource TextoSecundario}" Margin="0,2,0,0"
+                            <TextBlock x:Name="txtLinhaNumeros" FontSize="13" Foreground="{DynamicResource TextoSecundario}" Margin="0,2,0,0"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
 
-                    <Border x:Name="blocoCitacoes" Grid.Row="1" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,1"
+                    <Border x:Name="blocoCitacoes" Grid.Row="1" BorderBrush="{DynamicResource Borda}" BorderThickness="0,1,0,1"
                             Padding="4,14" Margin="0,18,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -422,11 +422,11 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock VerticalAlignment="Center" Margin="10,0,24,0">
                                 <Run x:Name="runCitacoesConferidas" FontSize="28" FontWeight="SemiBold" />
-                                <Run x:Name="runCitacoesTotal" FontSize="22" Foreground="{StaticResource TextoFraco}" />
+                                <Run x:Name="runCitacoesTotal" FontSize="22" Foreground="{DynamicResource TextoFraco}" />
                             </TextBlock>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Name="txtCitacoesTitulo" FontWeight="SemiBold" FontSize="14" />
-                                <TextBlock x:Name="txtCitacoesExplicacao" FontSize="12.5" Foreground="{StaticResource TextoSecundario}"
+                                <TextBlock x:Name="txtCitacoesExplicacao" FontSize="12.5" Foreground="{DynamicResource TextoSecundario}"
                                            TextWrapping="Wrap" Margin="0,2,0,0" />
                             </StackPanel>
                             <Grid x:Name="seloCitacoes" Grid.Column="2" Width="50" Height="50" Margin="16,0,8,0">
@@ -476,13 +476,13 @@
                     </Grid>
 
                     <StackPanel Grid.Row="3" Margin="2,14,0,0">
-                        <TextBlock x:Name="txtSalvo" FontSize="12" Foreground="{StaticResource TextoSecundario}" TextTrimming="CharacterEllipsis">
+                        <TextBlock x:Name="txtSalvo" FontSize="12" Foreground="{DynamicResource TextoSecundario}" TextTrimming="CharacterEllipsis">
                             <Run Text="Salvo como" />
-                            <Run x:Name="runSalvoArquivo" FontWeight="SemiBold" Foreground="{StaticResource DestaqueTexto}" />
+                            <Run x:Name="runSalvoArquivo" FontWeight="SemiBold" Foreground="{DynamicResource DestaqueTexto}" />
                             <Run Text="em" />
                             <Run x:Name="runSalvoPasta" />
                         </TextBlock>
-                        <TextBlock x:Name="txtAvisoConcluido" FontSize="12.5" Foreground="{StaticResource Aviso}" TextWrapping="Wrap"
+                        <TextBlock x:Name="txtAvisoConcluido" FontSize="12.5" Foreground="{DynamicResource Aviso}" TextWrapping="Wrap"
                                    Margin="0,8,0,0" Visibility="Collapsed" />
                     </StackPanel>
 
@@ -528,16 +528,16 @@
                         </Grid.ColumnDefinitions>
                         <ContentControl Template="{StaticResource LogoErro}" Width="52" Height="52" VerticalAlignment="Top"
                                         Focusable="False" IsTabStop="False" />
-                        <TextBlock x:Name="txtErroTitulo" Grid.Column="1" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource Erro}"
+                        <TextBlock x:Name="txtErroTitulo" Grid.Column="1" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource Erro}"
                                    TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
                     <TextBlock x:Name="txtErroMensagem" Grid.Row="1" TextWrapping="Wrap" Margin="0,16,0,0" LineHeight="21" />
-                    <Border x:Name="caixaDica" Grid.Row="2" Background="{StaticResource FundoLateral}" CornerRadius="12" Padding="12"
+                    <Border x:Name="caixaDica" Grid.Row="2" Background="{DynamicResource FundoLateral}" CornerRadius="12" Padding="12"
                             Margin="0,16,0,0">
-                        <Border Background="{StaticResource Fundo}" BorderBrush="{StaticResource Texto}" BorderThickness="1"
+                        <Border Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource Texto}" BorderThickness="1"
                                 CornerRadius="8" Padding="14,12">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource Rotulo}" Text="O QUE FAZER" Foreground="{StaticResource Texto}" />
+                                <TextBlock Style="{StaticResource Rotulo}" Text="O QUE FAZER" Foreground="{DynamicResource Texto}" />
                                 <TextBlock x:Name="txtErroDica" TextWrapping="Wrap" FontSize="13.5" Margin="0,6,0,0" LineHeight="20" />
                             </StackPanel>
                         </Border>
@@ -583,11 +583,11 @@
         </Grid>
 
         <!-- Rodapé: atalhos do estado atual -->
-        <Border Grid.Row="2" Background="{StaticResource FundoLateral}" BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0">
+        <Border Grid.Row="2" Background="{DynamicResource FundoLateral}" BorderBrush="{DynamicResource Borda}" BorderThickness="0,1,0,0">
             <Grid Margin="18,0">
                 <StackPanel x:Name="painelAtalhos" Orientation="Horizontal" VerticalAlignment="Center" />
                 <TextBlock x:Name="txtRodapeDireita" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="11.5"
-                           FontFamily="{StaticResource FonteMono}" Foreground="{StaticResource Erro}" TextTrimming="CharacterEllipsis"
+                           FontFamily="{StaticResource FonteMono}" Foreground="{DynamicResource Erro}" TextTrimming="CharacterEllipsis"
                            MaxWidth="420" />
             </Grid>
         </Border>

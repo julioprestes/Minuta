@@ -337,6 +337,30 @@ Mudanças:
 - **Processando:** os pontos são furos no selo; um círculo da cor do selo cobre cada furo e some por um instante, um depois do outro, como no `selo-processando.svg`.
 - **Ícone:** `Recursos/gerar-icone.ps1` lê os SVGs de `Recursos/svg/` e gera `minuta.ico` (16 a 256 px) e `icone-256.png` com o WPF, sem pacote. De 16 a 24 px vai só o balão: o selo M viraria um borrão. Os SVGs foram guardados sem o bloco de metadados que veio embutido.
 
+## 2026-12-01 — Tema escuro (Fase 4, etapa 4)
+
+- **Troca na hora, sem reabrir:** as cores passaram de `StaticResource` para `DynamicResource` (e `SetResourceReference` no código). Trocar o valor de uma chave em `Application.Resources` atualiza todas as telas abertas. Com `StaticResource`, seria preciso reabrir o programa.
+- **Duas paletas, mesmas chaves:** o `App.xaml` continua sendo o tema claro (e a referência de quais cores existem); `TemaEscuro.xaml` só redefine os valores. Na primeira troca, as cores claras são guardadas para poder voltar.
+- **Igual ao Windows como padrão:** quem usa o Windows escuro já recebe o Minuta escuro. O valor vem de `HKCU\...\Themes\Personalize\AppsUseLightTheme`, e o `SystemEvents.UserPreferenceChanged` reaplica quando o modo do Windows muda com o Minuta aberto.
+- **Na preferência, não no `.env`:** é escolha visual de quem usa este computador, como a posição da janela; o `.env` fica para chaves, modelos e pastas, que o console também lê.
+- **Prévia nas configurações:** clicar num tema já muda a tela; Salvar guarda, Cancelar (ou fechar) volta ao de antes.
+- **Botão de tema no topo, no lugar do ⚙:** havia dois botões de configurações na mesma tela (o do topo e o de baixo, ao lado de gerar). O do topo virou lua/sol, que alterna entre Claro e Escuro e guarda na hora; o ícone mostra o tema para onde vai. Ele sempre grava uma escolha fixa, mesmo vindo de "Igual ao Windows": voltar a acompanhar o Windows é coisa rara, que fica nas configurações. `Tema.Mudou` mantém o ícone certo quando a troca vem das configurações ou do Windows.
+- **Barra de título:** `DwmSetWindowAttribute` com o atributo 20 (modo escuro imersivo), em cada janela e a cada troca. Em Windows antigo a chamada falha sem efeito.
+- **Controles do Windows:** a caixa de marcar e a barra de rolagem padrão desenham em claro mesmo no escuro; ganharam estilo próprio, fino, nas cores do tema. O texto sobre o azul continua branco nos dois temas.
+- **Azul da logo:** no fundo escuro o `#1F4E9C` quase some; o escuro usa `#5A86D8`. Os furos da logo mostram o fundo, então funcionam nos dois.
+
+## 2026-12-01 — Importar transcrição pronta (Fase 5)
+
+- **Para que serve:** reuniões gravadas por outras ferramentas (Teams, Zoom, Meet, Claude Meetings) chegam como texto. O Minuta gera o mesmo documento de desenvolvimento a partir delas, com as citações conferidas, sem Whisper e sem telas.
+- **Mesma `Transcricao` do Whisper:** o leitor converte o arquivo nela, e linha do tempo, análise, conferência, perfis e cache não mudam. `Modelo` vira "importada (.vtt)" e é o que marca a origem (`Transcricao.Importada`).
+- **Formatos:** `.vtt` e `.srt` por serem padrão (Teams e Zoom exportam `.vtt`); `.txt` com o tempo de cada fala, nos jeitos mais comuns de copiar uma transcrição. Hora no meio da frase não vira fala nova: só conta tempo no começo da linha, entre colchetes ou parênteses depois de um nome curto, ou depois do nome sozinho na linha.
+- **Sem tempo, erro:** os tempos são a base da conferência e dos `[mm:ss]` do documento. Um `.txt` sem nenhum tempo é recusado com a dica do formato, em vez de virar um documento sem como conferir.
+- **Os tempos são os do arquivo:** não são recalculados (nem quando parecem hora do relógio), para quem for conferir achar o trecho no próprio arquivo.
+- **Falas não são juntadas:** juntar falas seguidas da mesma pessoa (o `.vtt` do Teams quebra frases) deixava a citação com o tempo da primeira; no teste, um trecho dito em 00:23 saiu como 00:16. A conferência já acha trechos que atravessam falas, então cada uma fica com o próprio tempo.
+- **Quem falou** entra na frente da fala ("Ana: …"): em reunião, quem disse importa para decisões e próximos passos. Vem de `<v Nome>` no `.vtt` ou de "Nome:" no texto.
+- **O modelo é avisado:** o prompt fala em vídeo e telas, e no primeiro teste o resumo dizia "o vídeo não mostra telas" e havia dúvidas de "em qual tela". A mensagem das transcrições diz que é uma conversa sem vídeo nem telas. Só ela muda: a dos vídeos continua igual, então a assinatura deles e as análises guardadas valem (sem subir `VersaoPrompt`).
+- **Claude Meetings:** a página oficial (support.claude.com, artigo "Use Claude Meetings", consultada em 2026-12-01) fala de notas com resumo e ações, transcrição e descrições de tela na página da reunião, e de perguntar ao Claude sobre reuniões passadas num chat. Não fala de exportar nem de modelo próprio de anotações. Fica pendente ver como a transcrição sai copiada da página.
+
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 
 | Provedor | Limite |

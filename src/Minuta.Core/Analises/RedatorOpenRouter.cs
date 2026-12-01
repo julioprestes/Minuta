@@ -146,6 +146,17 @@ public sealed class RedatorOpenRouter(HttpClient http, string apiKey, string mod
         var cabecalhoContexto = string.IsNullOrWhiteSpace(contexto)
             ? ""
             : $"Contexto informado por quem enviou o vídeo (não faz parte do vídeo; não cite):\n{contexto.Trim()}\n\n";
+        // Transcrição pronta (reunião): as instruções falam em vídeo e telas, então o modelo é avisado aqui. Só a
+        // mensagem dessas entradas muda; a dos vídeos fica igual (e as análises já guardadas continuam valendo).
+        if (transcricao.Importada)
+            return $"""
+                {cabecalhoContexto}A entrada é uma transcrição pronta de uma reunião ou conversa, importada de um arquivo: não há vídeo nem telas. Onde as instruções falam em vídeo, entenda a conversa. Não mencione telas, menus nem a falta deles (nem no resumo), e não pergunte em que tela ou menu algo fica, a não ser que a conversa trate de um sistema e isso mude o que deve ser feito. Quando o arquivo traz, cada fala começa com o nome de quem falou.
+
+                Linha do tempo da transcrição (duração {duracao}; só falas):
+
+                {LinhaDoTempo.ParaTexto(linha)}
+                """;
+
         var tipos = (linha.Any(e => !e.DaTela), linha.Any(e => e.DaTela)) switch
         {
             (true, true) => "falas e telas",

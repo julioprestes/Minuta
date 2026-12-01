@@ -24,17 +24,33 @@ public partial class JanelaConfiguracoes : Window
     private readonly string caminhoGlossario;
     private readonly string glossarioOriginal;
 
+    private readonly Preferencias preferencias;
+    private readonly ModoTema temaAoAbrir;
+
     /// <summary>Se o .env foi gravado (a janela principal relê a configuração).</summary>
     public bool Salvou { get; private set; }
 
+    /// <param name="preferencias">As da janela principal (o tema é guardado nelas, não no .env).</param>
     /// <param name="introducao">Texto no topo (ex.: na primeira vez, o que falta preencher).</param>
-    public JanelaConfiguracoes(string? introducao = null)
+    public JanelaConfiguracoes(Preferencias preferencias, string? introducao = null)
     {
+        this.preferencias = preferencias;
+        temaAoAbrir = Tema.Modo;
         InitializeComponent();
+        SourceInitialized += (_, _) => Tema.AjustarBarraDeTitulo(this);
+        // Fechar sem salvar (Cancelar, X, abrir o .env) desfaz a prévia do tema.
+        Closed += (_, _) =>
+        {
+            if (!Salvou && Tema.Modo != temaAoAbrir)
+                Tema.Aplicar(temaAoAbrir);
+        };
+        (temaAoAbrir switch { ModoTema.Claro => rbTemaClaro, ModoTema.Escuro => rbTemaEscuro, _ => rbTemaAutomatico })
+            .IsChecked = true;
+
         if (introducao is not null)
         {
             txtIntroducao.Text = introducao;
-            txtIntroducao.Foreground = (System.Windows.Media.Brush)FindResource("DestaqueTexto");
+            txtIntroducao.SetResourceReference(TextBlock.ForegroundProperty, "DestaqueTexto");
         }
 
         // O mesmo .env que a configuração lê (da pasta do programa para cima); sem nenhum, cria na pasta do programa.
@@ -214,8 +230,17 @@ public partial class JanelaConfiguracoes : Window
             return;
         }
 
+        preferencias.Tema = Tema.Gravar(Tema.Modo);
+        preferencias.Salvar();
         Salvou = true;
         DialogResult = true;
+    }
+
+    /// <summary>Prévia: o tema muda na hora; só fica guardado ao salvar.</summary>
+    private void Tema_Checked(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded && sender is RadioButton { Tag: string id })
+            Tema.Aplicar(Tema.Ler(id));
     }
 
     // ───────── Links ─────────

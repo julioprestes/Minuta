@@ -6,13 +6,16 @@ namespace Minuta.Desktop;
 
 /// <summary>
 /// Últimas escolhas da janela, em <c>%APPDATA%\Minuta\preferencias.json</c>: formato, "Não enviar as telas",
-/// pasta de "Salvar em" e posição da janela. Não guarda contexto nem opções de refazer (são de um vídeo só).
+/// pasta de "Salvar em", tema e posição da janela. Não guarda contexto nem opções de refazer (são de um vídeo só).
 /// Arquivo ausente, corrompido ou sem permissão não impede o app de abrir: vale o padrão.
 /// </summary>
 public sealed class Preferencias
 {
     public string Formato { get; set; } = "analise";
     public bool SemTelas { get; set; }
+
+    /// <summary>"automatico" (segue o Windows), "claro" ou "escuro"; ver <see cref="Desktop.Tema"/>.</summary>
+    public string Tema { get; set; } = "automatico";
 
     /// <summary>Pasta escolhida em "Salvar em"; null = a pasta de cada vídeo.</summary>
     public string? PastaSalvar { get; set; }
