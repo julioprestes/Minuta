@@ -1,6 +1,4 @@
-<img src="src/Minuta.Desktop/Recursos/icone-256.png" width="96" alt="Logo do Minuta">
-
-# Minuta
+# <img src="src/Minuta.Desktop/Recursos/icone-256.png" width="40" align="center" alt="Logo do Minuta"> Minuta
 
 Um vídeo de 10 minutos explicando um pedido obriga quem vai desenvolver a assistir tudo, às vezes mais de uma vez, para achar uma regra ou o passo que dá erro. O Minuta transforma esse vídeo num texto que se lê em dois minutos e que aponta o momento exato de cada informação.
 
@@ -9,38 +7,6 @@ O Minuta transforma vídeos em que alguém mostra um sistema na tela e explica u
 Também aceita a transcrição pronta de uma reunião (`.vtt`, `.srt` ou `.txt` com o tempo de cada fala) e gera o mesmo documento, sem áudio nem telas.
 
 ![Janela do Minuta com um documento pronto e 11 de 11 citações conferidas](docs/janela.png)
-
-Trecho do documento gerado para o vídeo da janela acima (fictício, 20 s: um erro de estoque ao salvar um pedido):
-
-```markdown
-## Resumo
-
-O vídeo mostra a janela 'Sistema Exemplo - Módulo Vendas' e o menu Vendas > Pedidos > Consulta de pedidos.
-O narrador informa o cliente e o produto na tela '[Novo pedido]' e clica em salvar. Aparece a mensagem
-'Atenção: Estoque insuficiente para o produto 77.', mas o narrador diz que há saldo disponível. (...)
-
-## Dúvidas em aberto
-
-- A fala diz entrar no menu de vendas, pedidos e abrir um novo pedido, mas a tela mostra o menu
-  Vendas > Pedidos > Consulta de pedidos. [00:05, 00:04 (tela)]
-- Não foi informado qual é o saldo disponível do produto 77 nem onde consultá-lo. [00:16]
-
-## Cards de tarefa
-
-### 1. Corrigir a mensagem de estoque insuficiente no novo pedido quando há saldo disponível na tela '[Novo pedido]'
-
-**Critérios de aceite**
-
-- [ ] Ao informar o cliente e o produto e clicar em salvar, o sistema não exibe a mensagem
-      'Atenção: Estoque insuficiente para o produto 77.' quando há saldo disponível.
-
-**Origem no vídeo**
-
-> [00:11] "Informo o cliente e o produto e clico em salvar."
-> [00:16] "Aí aparece essa mensagem, mesmo com saldo disponível."
-```
-
-O documento completo também traz os passos para reproduzir e as regras de negócio. *(tela)* marca o que foi lido na tela por um modelo de visão, e não dito.
 
 ## Arquitetura
 
