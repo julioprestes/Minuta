@@ -139,6 +139,7 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
 - Tema local (nome, logo, cor de uma empresa, fora do git): só se fizer falta.
 - Perfis personalizados lidos de pasta local: só se fizer falta.
 - Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas; pedir que cada card cite também a fala que diz onde fica (tela/menu).
+- Chaves protegidas com DPAPI no lugar do texto puro do `.env`: quando outras pessoas forem usar o `.exe`. O console lê o mesmo `.env`, então os dois precisam mudar juntos.
 
 **Para rodar numa máquina nova:**
 1. Instalar o .NET 10 SDK e o FFmpeg (`winget install Gyan.FFmpeg`; para o console, abrir um terminal novo).
