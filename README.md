@@ -1,4 +1,4 @@
-# <img src="src/Minuta.Desktop/Recursos/icone-256.png" width="40" align="center" alt="Logo do Minuta"> Minuta
+# <img src="src/Minuta.Desktop/Recursos/icone-256.png" width="40" align="absmiddle" alt="Logo do Minuta"> Minuta
 
 Um vídeo de 10 minutos explicando um pedido obriga quem vai desenvolver a assistir tudo, às vezes mais de uma vez, para achar uma regra ou o passo que dá erro. O Minuta transforma esse vídeo num texto que se lê em dois minutos e que aponta o momento exato de cada informação.
 
