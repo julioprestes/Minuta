@@ -74,7 +74,7 @@ linha do tempo ─▶ modelo de linguagem (OpenRouter) ─▶ JSON validado ─�
 ## Pré-requisitos
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- FFmpeg: `winget install Gyan.FFmpeg`
+- FFmpeg: `winget install Gyan.FFmpeg` (no Linux, `sudo apt install ffmpeg` ou o equivalente da distribuição)
 - Chaves do [Groq](https://console.groq.com/keys) e do [OpenRouter](https://openrouter.ai/settings/keys), os dois com plano gratuito
 
 ## Como rodar
@@ -104,11 +104,19 @@ Para gerar um `.exe` único, que roda sem o .NET instalado:
 dotnet publish src/Minuta.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publicar
 ```
 
+No Linux só o console funciona (a interface é WPF). Para gerar o executável, em qualquer sistema:
+
+```bash
+dotnet publish src/Minuta.Cli -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publicar/linux
+```
+
+No Linux, `chmod +x minuta` e depois `./minuta --checar`. As chaves vêm do `.env` da pasta em que o comando roda (ou de uma pasta acima dela) ou de variáveis de ambiente com os mesmos nomes do `.env.example` (`GROQ_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_MODELO_ANALISE`...).
+
 Testes: `dotnet test`.
 
 ## Limitações
 
-- **Só Windows:** a interface é WPF. O núcleo e o console são .NET comum, mas não foram testados em outro sistema.
+- **Interface só no Windows:** ela é WPF. O console também roda no Linux, mas ainda não foi testado numa máquina Linux de verdade.
 - **Planos gratuitos:** têm cota diária (no OpenRouter, 50 pedidos por dia sem créditos comprados), e os modelos gratuitos variam de qualidade de uma vez para outra.
 - **A conferência é de existência, não de sentido:** ela garante que o trecho citado está no vídeo, não que o modelo o entendeu. Um pedido dito em várias falas seguidas pode virar card na tela errada, com a citação conferida.
 - **Transcrição:** às vezes o Whisper corta as letras de uma palavra a partir de um acento (o erro vem da própria API; ver as decisões técnicas). As telas costumam mostrar o nome certo.

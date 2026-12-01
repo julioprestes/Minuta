@@ -132,10 +132,12 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - Console: `minuta reuniao.vtt`. Interface: aceita `.vtt`/`.srt`/`.txt`, cartão de transcrição (falas, pessoas), três etapas, opções de telas e transcrição desligadas.
   - Testado com reuniões fictícias (`.vtt` com 3 pessoas: 13 de 13 citações; `.txt`: 7 de 7) e na interface.
   - Claude Meetings: a documentação oficial não traz exportação nem modelo próprio de anotações. Falta ver como a transcrição sai copiada da página da reunião (exemplo fictício) para conferir se o `.txt` cobre.
+- ✅ Console no Linux: `Minuta.Core` e `Minuta.Cli` já eram `net10.0`; o comando de instalação do FFmpeg passou a ser o do sistema (`winget`, `brew` ou `apt`, com dnf e pacman na dica). Executável `linux-x64` único gerado com `dotnet publish` (comando no README). Compila e os testes passam, mas **não foi rodado num Linux** (sem WSL nem máquina Linux no momento). A interface continua só Windows (WPF); no Linux seria Avalonia, só se fizer falta.
 
 **Próximos passos, em ordem de prioridade** (cada um precisa de liberação):
 1. Claude Meetings: conferir o formato da transcrição copiada quando houver um exemplo.
-2. Fase 3 (áudio longo), se aparecer necessidade.
+2. Rodar o console num Linux de verdade (WSL ou máquina): `--checar`, um vídeo fictício e uma transcrição.
+3. Fase 3 (áudio longo), se aparecer necessidade.
 - Tema local (nome, logo, cor de uma empresa, fora do git): só se fizer falta.
 - Perfis personalizados lidos de pasta local: só se fizer falta.
 - Ideias anotadas: filtro de frases alucinadas do Whisper ("acompanhe o vídeo…"); re-transcrever sozinhos os trechos com letras cortadas; pedir que cada card cite também a fala que diz onde fica (tela/menu).

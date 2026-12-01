@@ -361,6 +361,13 @@ Mudanças:
 - **O modelo é avisado:** o prompt fala em vídeo e telas, e no primeiro teste o resumo dizia "o vídeo não mostra telas" e havia dúvidas de "em qual tela". A mensagem das transcrições diz que é uma conversa sem vídeo nem telas. Só ela muda: a dos vídeos continua igual, então a assinatura deles e as análises guardadas valem (sem subir `VersaoPrompt`).
 - **Claude Meetings:** a página oficial (support.claude.com, artigo "Use Claude Meetings", consultada em 2026-12-01) fala de notas com resumo e ações, transcrição e descrições de tela na página da reunião, e de perguntar ao Claude sobre reuniões passadas num chat. Não fala de exportar nem de modelo próprio de anotações. Fica pendente ver como a transcrição sai copiada da página.
 
+## 2026-12-01 — Console no Linux
+
+- **Só o console:** o `Minuta.Core` e o `Minuta.Cli` já eram `net10.0`, sem API do Windows (o localizador do FFmpeg já pulava registro e winget fora do Windows). A interface é WPF, que só existe no Windows. Levá-la ao Linux seria refazer as janelas em Avalonia, com pacote externo: fica para quando alguém precisar.
+- **Comando de instalação por sistema:** `winget` no Windows, `brew` no macOS, `apt` no Linux (o mais comum), com `dnf` e `pacman` na dica, já que o gerenciador muda com a distribuição.
+- **Executável único `linux-x64`**, gerado do Windows mesmo. Não usa `InvariantGlobalization`: a conferência das citações tira acentos com normalização Unicode, e sem poder testar preferi não arriscar o modo invariante. Assim, o .NET usa a ICU (`libicu`), que a maioria das distribuições já traz; se faltar, o programa avisa ao abrir.
+- **Não testado num Linux:** nesta máquina não há WSL nem Docker. Compila, os testes passam no Windows e o arquivo gerado é um ELF x86-64; falta rodar de verdade.
+
 ## Limites dos planos gratuitos (consultados em 2026-11-12)
 
 | Provedor | Limite |

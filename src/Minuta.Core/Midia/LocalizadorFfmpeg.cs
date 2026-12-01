@@ -6,7 +6,15 @@ public sealed record FerramentasFfmpeg(string Ffmpeg, string Ffprobe);
 /// <summary>FFmpeg não encontrado: a interface oferece o comando de instalação.</summary>
 public sealed class FfmpegNaoEncontradoException(string mensagem, string dica) : MinutaException(mensagem, dica)
 {
-    public const string ComandoInstalacao = "winget install Gyan.FFmpeg";
+    /// <summary>Comando de instalação do sistema em uso (no Linux, o do Debian/Ubuntu; ver <see cref="OutrasDistribuicoes"/>).</summary>
+    public static string ComandoInstalacao { get; } =
+        OperatingSystem.IsWindows() ? "winget install Gyan.FFmpeg"
+        : OperatingSystem.IsMacOS() ? "brew install ffmpeg"
+        : "sudo apt install ffmpeg";
+
+    /// <summary>No Linux o gerenciador de pacotes muda com a distribuição.</summary>
+    internal static string OutrasDistribuicoes =>
+        OperatingSystem.IsLinux() ? " (Fedora: \"sudo dnf install ffmpeg\"; Arch: \"sudo pacman -S ffmpeg\")" : "";
 }
 
 public static class LocalizadorFfmpeg
@@ -48,7 +56,7 @@ public static class LocalizadorFfmpeg
 
         throw new FfmpegNaoEncontradoException(
             "FFmpeg não encontrado. Ele é usado para ler o vídeo e extrair o áudio.",
-            $"Instale com \"{FfmpegNaoEncontradoException.ComandoInstalacao}\" (num terminal) e tente de novo: não precisa reabrir o Minuta. "
+            $"Instale com \"{FfmpegNaoEncontradoException.ComandoInstalacao}\"{FfmpegNaoEncontradoException.OutrasDistribuicoes} (num terminal) e tente de novo: não precisa reabrir o Minuta. "
             + $"Outra opção é pôr ffmpeg{Extensao} e ffprobe{Extensao} na pasta do Minuta ou informar a pasta em FFMPEG_PATH no .env.");
     }
 
