@@ -1,8 +1,8 @@
 # <img src="src/Minuta.Desktop/Recursos/icone-256.png" width="40" align="absmiddle" alt="Logo do Minuta"> Minuta
 
-Um vídeo de 10 minutos explicando um pedido obriga quem vai desenvolver a assistir tudo, às vezes mais de uma vez, para achar uma regra ou o passo que dá erro. O Minuta transforma esse vídeo num texto que se lê em dois minutos e que aponta o momento exato de cada informação.
+O Minuta transforma um vídeo de 10 minutos explicando um pedido em um texto que se lê em dois minutos e que aponta o momento exato de cada informação.
 
-O Minuta transforma vídeos em que alguém mostra um sistema na tela e explica um pedido ou um erro em um documento Markdown curto para desenvolvimento. O documento traz resumo, regras de negócio, dúvidas em aberto, passos para reproduzir e cards de tarefa. Cada item cita o momento do vídeo (`[mm:ss]`) que o justifica, e o próprio programa confere se o trecho citado existe na fala ou na tela.
+O documento traz resumo, regras de negócio, dúvidas em aberto, passos para reproduzir e cards de tarefa. Cada item cita o momento do vídeo (`[mm:ss]`) que o justifica, e o próprio programa confere se o trecho citado existe na fala ou na tela.
 
 Também aceita a transcrição pronta de uma reunião (`.vtt`, `.srt` ou `.txt` com o tempo de cada fala) e gera o mesmo documento, sem áudio nem telas.
 
@@ -18,14 +18,14 @@ transcrição pronta (.vtt, .srt, .txt) ─────────────�
 linha do tempo ─▶ modelo de linguagem (OpenRouter) ─▶ JSON validado ─▶ conferência das citações ─▶ .md
 ```
 
-- **Nada é inventado:** o que não está no vídeo vira dúvida em aberto. A citação que não for achada na transcrição ou nas telas é sinalizada.
+- O que não está no vídeo vira dúvida em aberto, nada é inventado pela IA. A citação que não for achada na transcrição ou nas telas é sinalizada.
 - O Markdown é montado pelo código, em três formatos: *Análise* (padrão), *Resumo* e *Ata de reunião*.
-- Transcrição, telas e análise ficam guardadas numa pasta de trabalho, então trocar de formato não chama nenhuma API.
+- Transcrição, telas e análise ficam guardadas numa pasta de trabalho, então trocar de formato não chama a API novamente.
 
 ## Tecnologias
 
 - **Linguagem:** C# / .NET 10
-- **Interface:** WPF, com tema claro e escuro
+- **Interface:** WPF
 - **Mídia:** FFmpeg (áudio e quadros do vídeo)
 - **IA:** Whisper via Groq (transcrição) e modelos via OpenRouter (análise e visão), com saída em JSON Schema
 - **Testes:** xUnit
@@ -82,7 +82,7 @@ Testes: `dotnet test`.
 
 ## Limitações
 
-- **Interface só no Windows:** ela é WPF. O console também roda no Linux, mas ainda não foi testado numa máquina Linux de verdade.
+- **Interface só no Windows:** ela é WPF. No linux o Minuta funciona apenas pelo console.
 - **Planos gratuitos:** têm cota diária (no OpenRouter, 50 pedidos por dia sem créditos comprados), e os modelos gratuitos variam de qualidade de uma vez para outra.
 - **A conferência é de existência, não de sentido:** ela garante que o trecho citado está no vídeo, não que o modelo o entendeu. Um pedido dito em várias falas seguidas pode virar card na tela errada, com a citação conferida.
 - **Transcrição:** às vezes o Whisper corta as letras de uma palavra a partir de um acento (o erro vem da própria API; ver as decisões técnicas). As telas costumam mostrar o nome certo.
