@@ -151,11 +151,14 @@
                         <StackPanel Margin="0,8,0,0">
                             <!-- DataContext = a linha de descrição mostrada dentro do cartão. -->
                             <RadioButton x:Name="rbResumo" Style="{StaticResource Pilula}" GroupName="Formato" Tag="resumo"
-                                         Content="Resumo" DataContext="Entender o vídeo sem assistir" Checked="Formato_Checked" />
+                                         Content="Resumo" DataContext="Entender o vídeo sem assistir" Checked="Formato_Checked"
+                                         AutomationProperties.HelpText="Para entender o vídeo sem assistir. Traz o que o vídeo mostra, o que se pede, os passos para reproduzir (quando é um erro) e as dúvidas em aberto. É curto, bom para repassar a alguém ou decidir se o pedido procede." />
                             <RadioButton x:Name="rbAnalise" Style="{StaticResource Pilula}" GroupName="Formato" Tag="analise"
-                                         Content="Análise" DataContext="Regras, tarefas e critérios" Checked="Formato_Checked" />
+                                         Content="Análise" DataContext="Regras, tarefas e critérios" Checked="Formato_Checked"
+                                         AutomationProperties.HelpText="Para quem vai desenvolver. Traz resumo, passos para reproduzir, regras de negócio, decisões, dúvidas em aberto, cards de tarefa com critérios de aceite e próximos passos. Cada item cita o momento do vídeo que o justifica." />
                             <RadioButton x:Name="rbAta" Style="{StaticResource Pilula}" GroupName="Formato" Tag="ata"
-                                         Content="Ata de reunião" DataContext="Decisões e próximos passos" Checked="Formato_Checked" />
+                                         Content="Ata de reunião" DataContext="Decisões e próximos passos" Checked="Formato_Checked"
+                                         AutomationProperties.HelpText="Para reuniões, de preferência a partir de uma transcrição pronta (.vtt, .srt ou .txt). Traz resumo, decisões, próximos passos e pendências, sem cards nem regras de negócio." />
                         </StackPanel>
 
                         <TextBlock Margin="0,22,0,6" Style="{StaticResource Rotulo}">

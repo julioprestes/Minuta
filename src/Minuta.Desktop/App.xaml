@@ -138,6 +138,31 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
+        <!-- Balões de ajuda nas cores do tema (os do Windows ficam claros no escuro). -->
+        <Style TargetType="ToolTip">
+            <Setter Property="Foreground" Value="{DynamicResource Texto}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="MaxWidth" Value="320" />
+            <Setter Property="HasDropShadow" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource BordaForte}" BorderThickness="1"
+                                CornerRadius="8" Padding="10,7" SnapsToDevicePixels="True">
+                            <ContentPresenter>
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="FocoArredondado">
             <Setter Property="Control.Template">
                 <Setter.Value>
@@ -266,6 +291,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <ContentPresenter />
@@ -274,6 +300,12 @@
                                 </StackPanel>
                                 <TextBlock x:Name="marca" Grid.Column="1" Style="{StaticResource Icone}" Text="&#xE73E;" FontSize="12"
                                            Margin="8,0,0,0" Visibility="Hidden" />
+                                <!-- ⓘ: o balão com a explicação (AutomationProperties.HelpText do cartão) é montado no MainWindow.
+                                     Fundo transparente para a área de clique ser o quadrado todo, não só o traço. -->
+                                <Border x:Name="info" Grid.Column="2" Background="Transparent" Cursor="Help" Padding="5,4"
+                                        Margin="2,-4,-8,-4" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE946;" FontSize="13" FontWeight="Normal" Opacity="0.6" />
+                                </Border>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>

@@ -113,6 +113,7 @@ Atualize esta seção ao fim de cada etapa. O porquê das escolhas está em [doc
   - "Testar" (`VerificadorConfiguracao`) sem gastar crédito: Groq lista os modelos (chave e Whisper), OpenRouter consulta a chave (`/api/v1/key`) e a lista pública de modelos (existe, aceita JSON Schema, a visão aceita imagem); FFmpeg local.
   - Abre sozinha na primeira vez, quando falta chave ou modelo.
 - ✅ Ajustes pedidos depois do uso: formatos em cartões com uma linha de descrição dentro (a borda mostra que são clicáveis), Análise como padrão, "Ata de reunião", placeholder do contexto que some ao clicar. As caixas de texto aplicavam o espaçamento interno duas vezes (texto e placeholder desalinhados); corrigido no estilo.
+- ✅ ⓘ em cada cartão de formato: balão com o que o formato traz e para quem é (o texto fica no `AutomationProperties.HelpText` do cartão, lido também por leitor de tela), ao passar o mouse ou clicar. O clique no ⓘ não escolhe o formato. Os balões de ajuda ganharam estilo nas cores do tema.
 - ✅ Etapa 4, tema escuro:
   - As cores do `App.xaml` são o tema claro; `TemaEscuro.xaml` tem as mesmas chaves com os valores do escuro (a logo fica num azul mais claro). `Tema.Aplicar` copia um conjunto por cima do outro.
   - Todas as cores são usadas com `DynamicResource` no XAML e `SetResourceReference` no código (`MainWindow.ComCor`), então a troca vale na hora, sem reabrir. Cor nova tem que seguir essa regra.

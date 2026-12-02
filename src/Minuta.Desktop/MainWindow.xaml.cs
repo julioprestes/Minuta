@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => Tema.AjustarBarraDeTitulo(this);
         AtualizarBotaoTema();
         Tema.Mudou += AtualizarBotaoTema;
+        PrepararExplicacoesDosFormatos();
         listaEtapas.ItemsSource = etapas;
         relogioTela.Tick += (_, _) => AtualizarCabecalhoProcessando();
         txtFormatosAceitos.Text = "MP4, MKV, MOV, AVI, WEBM, WMV, só áudio ou transcrição (VTT, SRT, TXT)";
@@ -633,6 +634,43 @@ public partial class MainWindow : Window
                 ? $"citações conferidas — 1 não foi achada {onde}"
                 : $"citações conferidas — {n.CitacoesNaoConferidas} não foram achadas {onde}";
             txtCitacoesExplicacao.Text = $"As não achadas estão marcadas com ⚠ no documento: confira {onde} antes de usar.";
+        }
+    }
+
+    /// <summary>
+    /// O ⓘ de cada cartão de formato: balão com o HelpText do cartão ao passar o mouse ou ao clicar; o clique
+    /// não escolhe o formato (quem só quer ler não troca de formato sem querer). O balão fecha quando o mouse sai.
+    /// </summary>
+    private void PrepararExplicacoesDosFormatos()
+    {
+        foreach (var cartao in new[] { rbResumo, rbAnalise, rbAta })
+        {
+            cartao.ApplyTemplate();
+            if (cartao.Template.FindName("info", cartao) is not FrameworkElement info)
+                continue;
+
+            var balao = new ToolTip
+            {
+                Content = AutomationProperties.GetHelpText(cartao)
+                    + "\n\nDá para trocar de formato depois de gerar, sem gastar API.",
+                PlacementTarget = info,
+                Placement = PlacementMode.Right,
+                HorizontalOffset = 6,
+            };
+            info.ToolTip = balao;
+            ToolTipService.SetInitialShowDelay(info, 150);
+            ToolTipService.SetShowDuration(info, 60_000);
+            ToolTipService.SetShowOnDisabled(info, true);
+            AutomationProperties.SetName(info, $"O que é o formato {cartao.Content}");
+
+            // O WPF fecha os balões em qualquer clique, depois deste código; por isso o balão é reaberto em seguida.
+            // Aberto pelo código, ele não fecha sozinho: fecha quando o mouse sai do ⓘ.
+            info.PreviewMouseLeftButtonDown += (_, e) =>
+            {
+                e.Handled = true; // não chega ao cartão: não troca o formato
+                Dispatcher.BeginInvoke(() => balao.IsOpen = true, DispatcherPriority.Input);
+            };
+            info.MouseLeave += (_, _) => balao.IsOpen = false;
         }
     }
 
